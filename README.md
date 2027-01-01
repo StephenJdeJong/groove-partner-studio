@@ -1,0 +1,32 @@
+# Groove Partner Studio
+
+Een kleine studio in de browser. Upload je opnames (bijvoorbeeld je Behringer RD-8 en je Nord Wave 2 als losse WAV-bestanden uit Logic Pro) en de studio:
+
+- meet **tempo**, **tel 1**, **toonsoort en toonladder**, **akkoorden per maat**, **swing**, **kick- en hat-patroon** en **energie**;
+- kiest de best passende **stijl** uit de 18 stijlen van Groove Partner v2;
+- zoekt de **Akkoorden-variant** die jouw akkoordverloop het dichtst benadert;
+- geeft per nieuw spoor de **exacte Scripter-instellingen** voor Groove Partner v2;
+- laat die sporen **meteen meespelen** met je opnames (dezelfde generator als in Logic);
+- maakt een **arrangement-voorstel** en een **mixcheck** (tempo, tel 1, niveaus, clipping, laag);
+- exporteert **MIDI** voor Logic en een **instellingen-bestand**.
+
+Alle analyse draait in je browser. Er wordt geen audio geüpload naar een server.
+
+## Lokaal openen
+Dubbelklik op `index.html`. Werkt in Chrome en Safari.
+
+## Op GitHub Pages zetten
+1. Maak op github.com een nieuwe repository `groove-partner-studio`.
+2. Zet de inhoud van deze map erin (of push met git).
+3. Ga naar **Settings → Pages**, kies **Deploy from a branch**, branch `main`, map `/ (root)`.
+4. Na een minuut staat de site op `https://<jouw-gebruikersnaam>.github.io/groove-partner-studio/`.
+
+## Bestanden
+- `index.html` – de studio
+- `css/style.css` – vormgeving
+- `js/gp-core.js` – generator (kopie uit de Groove Partner v2 Scripter)
+- `js/dsp.js` – audio-analyse
+- `js/recommend.js` – van analyse naar instellingen
+- `js/engine.js` – afspelen en MIDI-export
+- `js/app.js` – interface
+- `downloads/` – het Scripter-script

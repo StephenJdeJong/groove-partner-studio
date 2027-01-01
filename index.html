@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groove Partner Studio</title>
+<meta name="description" content="Upload je opnames, laat ze analyseren en krijg de juiste Groove Partner-instellingen voor Logic Pro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><span><b>Groove Partner</b> Studio</span></div>
+  <div class="transport">
+    <button id="play" class="play" disabled aria-label="Afspelen">▶</button>
+    <div class="lcd" aria-live="polite">
+      <div><small>Positie</small><span id="lcdPos">–</span></div>
+      <div><small>Tempo</small><span id="lcdBpm">–</span></div>
+      <div><small>Toonsoort</small><span id="lcdKey">–</span></div>
+      <div class="hide-s"><small>Stijl</small><span id="lcdStyle">–</span></div>
+    </div>
+  </div>
+  <div class="exports">
+    <button id="expMidi" class="ghost" disabled>MIDI voor Logic</button>
+    <button id="expTxt" class="ghost" disabled>Instellingen</button>
+  </div>
+</header>
+
+<main class="studio">
+  <section class="arrange" aria-label="Tijdlijn">
+    <div class="toolbar">
+      <label class="btn primary" for="files">+ Audio toevoegen</label>
+      <input type="file" id="files" accept="audio/*,.wav,.aif,.aiff,.mp3,.m4a" multiple hidden>
+      <div class="seg"><span>Vanaf maat</span><button id="barDown" aria-label="Eerder">‹</button><b id="startBar">1</b><button id="barUp" aria-label="Later">›</button></div>
+      <div class="seg"><span>Lengte</span>
+        <select id="regionBars" aria-label="Lengte van de lus"><option value="4">4 maten</option><option value="8" selected>8 maten</option><option value="16">16 maten</option></select></div>
+      <button id="reanalyze" class="btn" disabled>Opnieuw analyseren</button>
+    </div>
+
+    <div class="timeline" id="timeline">
+      <div class="ruler-row"><div class="lhead"></div><div class="ruler" id="ruler"></div></div>
+      <div id="lanes"></div>
+      <div class="ph-wrap" aria-hidden="true"><i class="ph" id="ph"></i></div>
+    </div>
+
+    <label class="drop" id="drop" for="files">
+      <span class="drop-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <b>Sleep je opnames hierheen</b>
+      <span>Twee of meer sporen, bijvoorbeeld je RD-8 en je Nord als losse WAV-bestanden uit Logic. Alles wordt in je browser geanalyseerd; er gaat niets naar internet.</span>
+      <span class="btn primary">Kies bestanden</span>
+    </label>
+  </section>
+
+  <aside class="panel" aria-label="Analyse en aanbevelingen">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="rec" class="on">Aanbeveling</button>
+      <button role="tab" data-tab="ana">Analyse</button>
+      <button role="tab" data-tab="arr">Arrangement</button>
+      <button role="tab" data-tab="mix">Mixcheck</button>
+    </nav>
+    <div class="progress" id="progress" hidden><div><i id="progBar"></i></div><span id="progTxt">Bezig …</span></div>
+
+    <div class="tab" id="tab-rec">
+      <div class="intro" id="recIntro">
+        <h2>Zo werkt het</h2>
+        <ol>
+          <li>Exporteer in Logic je audiosporen als losse WAV-bestanden (File → Export → All Tracks as Audio Files).</li>
+          <li>Sleep ze in de tijdlijn. De studio zoekt tempo, tel 1, toonsoort, akkoorden, swing en groove.</li>
+          <li>Je krijgt per nieuw spoor de exacte instellingen voor Groove Partner v2, en je hoort ze direct mee met je opnames.</li>
+          <li>Neem de instellingen over in Scripter, of download de MIDI en sleep die in Logic.</li>
+        </ol>
+        <p class="note">Nog geen Groove Partner? <a href="downloads/Groove%20Partner%20v2%20Scripter.txt" download>Download het Scripter-script</a>.</p>
+      </div>
+      <div id="recOut"></div>
+    </div>
+    <div class="tab" id="tab-ana" hidden><p class="empty">Voeg opnames toe om de analyse te zien.</p></div>
+    <div class="tab" id="tab-arr" hidden><p class="empty">Na de analyse staat hier een arrangement-voorstel voor een complete track.</p></div>
+    <div class="tab" id="tab-mix" hidden><p class="empty">Na de analyse controleert de studio je niveaus, laag, tempo en timing.</p></div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <p>Groove Partner Studio · analyse en voorbeeldklanken draaien volledig in je browser. De voorbeelden gebruiken dezelfde generator als de Scripter in Logic, dus met dezelfde instellingen krijg je dezelfde noten. De klank in de browser is een eenvoudige schets; in Logic speel je ze met je Nord, RD-8 of een software-instrument.</p>
+</footer>
+<div id="toast" role="status"></div>
+
+<script src="js/gp-core.js"></script>
+<script src="js/dsp.js"></script>
+<script src="js/recommend.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
