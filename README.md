@@ -12,6 +12,18 @@ Een kleine studio in de browser. Upload je opnames (bijvoorbeeld je Behringer RD
 
 Alle analyse draait in je browser. Er wordt geen audio geüpload naar een server.
 
+## Studio-modus
+Klik bovenaan op **Studio** voor een kleine DAW in de browser:
+- tijdlijn met audio- en instrumentsporen, regio's slepen, inkorten en dupliceren (Cmd+D), loop via de liniaal, undo (Cmd+Z);
+- pianorol met toonladder-markering, en een RD-8-achtige stepsequencer voor drums;
+- ingebouwde instrumenten: 909/808-drums, bas-synths (analoog, sub, acid 303, dub), poly-synths (pad, dub stab, Detroit strings, pluck, lead) en keys (housepiano, M1-orgel, elektrische piano);
+- mixer met filter, delay, reverb, pan en meters;
+- Groove Partner ingebouwd: genereer een spoor of een complete band in één klik;
+- opnemen via je audio-interface (bijv. UMC404HD), spelen met een MIDI-keyboard of je computertoetsenbord, en sporen via MIDI op je RD-8 of Nord laten spelen (Chrome);
+- exporteren als WAV-mix of MIDI; je project wordt automatisch in de browser bewaard.
+
+Vanuit de analyse zet **Open alles in de Studio** je opnames (uitgelijnd op tel 1) en de aanbevolen sporen meteen klaar.
+
 ## Lokaal openen
 Dubbelklik op `index.html`. Werkt in Chrome en Safari.
 
@@ -28,5 +40,8 @@ Dubbelklik op `index.html`. Werkt in Chrome en Safari.
 - `js/dsp.js` – audio-analyse
 - `js/recommend.js` – van analyse naar instellingen
 - `js/engine.js` – afspelen en MIDI-export
-- `js/app.js` – interface
+- `js/app.js` – interface van de analyse
+- `js/studio-engine.js` – geluid, afspelen, opnemen en renderen van de Studio
+- `js/studio.js` – interface van de Studio
+- `css/studio.css` – vormgeving van de Studio
 - `downloads/` – het Scripter-script

@@ -125,6 +125,7 @@
     var h='<div class="hero"><small>'+(st.style?'Gekozen stijl':'Beste match voor je opnames')+'</small><h2>'+esc(styleShort(chosen))+'</h2>'+
       '<p>'+A.bpm+' BPM · '+keyName(A.key,A.scale)+' · akkoorden '+R.match.names.join(' → ')+' · akkoord-match '+Math.round(R.match.score*100)+'%</p></div>';
     h+='<div class="chips"><button class="chip'+(st.style?'':' on')+'" data-style="">Auto</button>'+top.map(function(s){ return '<button class="chip'+(st.style===s.key?' on':'')+'" data-style="'+s.key+'">'+esc(styleShort(s.key))+' '+s.pct+'%</button>'; }).join('')+'</div>';
+    h+='<p><button class="primary" data-tostudio="1">Open alles in de Studio →</button></p>';
     if(R.weakChords) h+='<p class="note">Je akkoorden wijken af van de vaste verlopen in Groove Partner. Daarom staat <b>Luisteren</b> op <b>Akkoorden volgen</b>: zet de MIDI van je Nord op het spoor en Groove Partner volgt jouw akkoorden exact.</p>';
     h+=R.recs.map(function(r){
       var L=REC.settingsList(r.opts), main=L.filter(function(x){ return PRIMARY.indexOf(x[0])>=0; }), rest=L.filter(function(x){ return PRIMARY.indexOf(x[0])<0; });
@@ -292,6 +293,8 @@
     else if(d.vd) changeVariant(d.vd,-1);
     else if(d.vu) changeVariant(d.vu,1);
     else if(d.copy){ var txt=settingsText(d.copy); (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){ toast('Instellingen gekopieerd'); },function(){ toast('Kopiëren lukte niet; gebruik Instellingen bovenaan.'); }); }
+    else if(d.tostudio){ stop(); setView('studio'); STUDIO.fromAnalysis({A:st.A, style:st.R.style, tracks:st.tracks, parts:st.parts.filter(function(p){ return st.include[p.role]; })}); }
+    else if(d.view){ setView(d.view); }
     else if(d.style!==undefined){ st.style=d.style||null; recompute(); }
     else if(d.key!==undefined){ st.A.key=+d.key; st.A.scale=d.scale; recompute(); }
   });
@@ -302,7 +305,15 @@
     if(d.inc){ st.include[d.inc]=e.target.checked; renderLanes(); renderArr(); restart(); }
   });
   document.addEventListener('input',function(e){ var d=e.target.dataset; if(d.v){ st.vol[d.v]=+e.target.value; applyGains(); } });
-  addEventListener('keydown',function(e){ if(e.code==='Space' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName) && st.A){ e.preventDefault(); ENGINE.isPlaying()?stop():play(); } });
+  addEventListener('keydown',function(e){ if(!$('viewStudio').hidden) return; if(e.code==='Space' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName) && st.A){ e.preventDefault(); ENGINE.isPlaying()?stop():play(); } });
   new ResizeObserver(function(){ drawAll(); }).observe($('timeline'));
+  function setView(v){
+    var studio=v==='studio';
+    $('viewAnalyse').hidden=studio; $('viewStudio').hidden=!studio; document.body.classList.toggle('mode-studio',studio);
+    document.querySelectorAll('.views button').forEach(function(b){ b.classList.toggle('on',b.dataset.view===v); });
+    if(studio){ stop(); STUDIO.show(); } else STUDIO.stop();
+    try{ history.replaceState(null,'',studio?'#studio':location.pathname+location.search); }catch(e){}
+  }
+  if(location.hash==='#studio') setView('studio');
   window.GPS=st;
 })();
