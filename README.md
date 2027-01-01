@@ -51,3 +51,32 @@ Dubbelklik op `index.html`. Werkt in Chrome en Safari.
 - `js/studio.js` – interface van de Studio
 - `css/studio.css` – vormgeving van de Studio
 - `downloads/` – het Scripter-script
+
+## Nieuw in versie 5
+
+- **Gereedschap** (toetsen 1 t/m 5): pijl, potlood, schaar, gum en demper. Met het potlood klik je in een instrumentspoor voor een nieuwe regio en sleep je voor de lengte.
+- **Regio's maken**: met de **+** bij elk spoor, door te dubbelklikken in een lege rij, met het potlood, of via het rechtermuismenu.
+- **Bibliotheek** (B): patronen per stijl en rol om te beluisteren en in een spoor te slepen, alle klanken, en sjablonen om een project mee te beginnen.
+- **Rechtermuismenu** op regio, spoor en lege plek: knippen, herhalen, loop op regio, kwantiseren, transponeren, loop uitschrijven, bounce naar audio, omkeren, normaliseren.
+- **Meerdere regio's kiezen** met Shift-klik of een kader. Alt-slepen maakt een kopie. De linker- en rechterrand maken een regio korter of langer.
+- **Pianorol**:
+  - tekenen of kiezen met een kader;
+  - toonladder-slot en akkoord-potlood (drieklank, septiem, negen);
+  - humanize, legato, ×2 en ÷2;
+  - verschuiven met de pijltjestoetsen;
+  - velocity per selectie;
+  - meelopende afspeelkop.
+- **Stepsequencer**:
+  - patroon verschuiven;
+  - variatie en Groove Partner-beat;
+  - rij vullen via rechtsklik;
+  - meelopende stap.
+- **Venster voor een nieuw spoor**, met de optie om meteen een lege regio of een Groove Partner-patroon te maken.
+- **Opslaan en exporteren**:
+  - ongedaan maken en opnieuw doen (Shift+Cmd+Z);
+  - stems exporteren (elk spoor als WAV vanaf maat 1);
+  - projectbestand (.gps, met audio) opslaan en openen.
+- **Bedienen**:
+  - audiobestanden vanuit de Finder direct in een spoor slepen;
+  - zoomen met Cmd+scrollen, spoorhoogte instellen, afspeelkop volgen.
+- **Extra klanken**: Reese bas, Electro bas, Orgelbas, Supersaw, Hoover, Belletjes, Ambient drone, Brass stab, Donkere Rhodes, Lo-fi piano, Korg-orgel, en 909-kits "Diep & lang" en "808 electro".

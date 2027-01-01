@@ -9,25 +9,38 @@ var SE = (function(){
     drums: {
       '909 (RD-8)': {kit:'909', tune:0, decay:1},
       '808':        {kit:'808', tune:0, decay:1.4},
-      'Strak & kort': {kit:'909', tune:2, decay:0.6}
+      'Strak & kort': {kit:'909', tune:2, decay:0.6},
+      'Diep & lang':  {kit:'909', tune:-3, decay:1.6},
+      '808 electro':  {kit:'808', tune:2, decay:0.8}
     },
     bass: {
       'Analoge bas': {wave:['sawtooth','square'], det:4, cut:420, res:3, env:0.55, dec:0.18, att:0.003, rel:0.06, peak:0.24},
       'Sub bas':     {wave:['sine'], det:0, cut:500, res:0.5, env:0.05, dec:0.3, att:0.005, rel:0.08, peak:0.4},
       'Acid 303':    {wave:['sawtooth'], det:0, cut:260, res:16, env:0.8, dec:0.16, att:0.002, rel:0.04, peak:0.2},
-      'Dub bas':     {wave:['sine','triangle'], det:2, cut:300, res:1, env:0.2, dec:0.25, att:0.01, rel:0.15, peak:0.35}
+      'Dub bas':     {wave:['sine','triangle'], det:2, cut:300, res:1, env:0.2, dec:0.25, att:0.01, rel:0.15, peak:0.35},
+      'Reese bas':   {wave:['sawtooth','sawtooth'], det:22, cut:650, res:1.5, env:0.15, dec:0.4, att:0.01, rel:0.12, peak:0.18},
+      'Electro bas': {wave:['square'], det:0, cut:900, res:4, env:0.5, dec:0.12, att:0.002, rel:0.05, peak:0.16},
+      'Orgelbas':    {wave:['square','sine'], det:1, cut:1400, res:0.6, env:0.1, dec:0.2, att:0.004, rel:0.07, peak:0.2}
     },
     poly: {
       'Warme pad':    {wave:['sawtooth','sawtooth'], det:12, cut:900, res:0.7, env:0.15, dec:1.2, att:0.6, rel:1.0, peak:0.045},
       'Dub stab':     {wave:['sawtooth','square'], det:7, cut:700, res:2, env:0.6, dec:0.25, att:0.004, rel:0.15, peak:0.07, delay:0.55},
       'Detroit strings': {wave:['sawtooth','sawtooth'], det:9, cut:2200, res:0.5, env:0.1, dec:0.8, att:0.25, rel:0.7, peak:0.05},
       'Pluck':        {wave:['square'], det:0, cut:500, res:2, env:0.85, dec:0.12, att:0.002, rel:0.18, peak:0.07, delay:0.35},
-      'Zachte lead':  {wave:['triangle','sine'], det:3, cut:2600, res:1, env:0.2, dec:0.3, att:0.01, rel:0.18, peak:0.12, delay:0.25}
+      'Zachte lead':  {wave:['triangle','sine'], det:3, cut:2600, res:1, env:0.2, dec:0.3, att:0.01, rel:0.18, peak:0.12, delay:0.25},
+      'Supersaw':     {wave:['sawtooth','sawtooth'], det:26, cut:3200, res:0.8, env:0.25, dec:0.5, att:0.02, rel:0.5, peak:0.05},
+      'Hoover':       {wave:['sawtooth','square'], det:30, cut:1800, res:3, env:0.5, dec:0.6, att:0.08, rel:0.4, peak:0.06},
+      'Belletjes':    {wave:['triangle'], det:0, cut:5000, res:1, env:0.9, dec:0.2, att:0.001, rel:0.6, peak:0.09, delay:0.45},
+      'Ambient drone':{wave:['sawtooth','triangle'], det:8, cut:600, res:0.5, env:0.05, dec:2, att:2.2, rel:3, peak:0.04, delay:0.3},
+      'Brass stab':   {wave:['sawtooth','sawtooth'], det:6, cut:1100, res:1.2, env:0.7, dec:0.22, att:0.02, rel:0.12, peak:0.07}
     },
     keys: {
       'Housepiano':   {model:'piano', cut:5000, peak:0.16},
       'M1-orgel':     {model:'organ', cut:3200, peak:0.07},
-      'Elektrische piano': {model:'ep', cut:4000, peak:0.13}
+      'Elektrische piano': {model:'ep', cut:4000, peak:0.13},
+      'Donkere Rhodes': {model:'ep', cut:1800, peak:0.16},
+      'Lo-fi piano':  {model:'piano', cut:1600, peak:0.18},
+      'Korg-orgel':   {model:'organ', cut:5000, peak:0.06}
     }
   };
   var KIND_NL = {drums:'Drums', bass:'Bas-synth', poly:'Poly-synth', keys:'Keys'};
@@ -294,6 +307,18 @@ var SE = (function(){
   // ---------- meters ----------
   function level(id){ if(!G) return 0; var n=id==='master'?{meter:G.meter}:G.tracks[id]; if(!n) return 0; var d=new Float32Array(n.meter.fftSize); n.meter.getFloatTimeDomainData(d); var s=0; for(var i=0;i<d.length;i++) s+=d[i]*d[i]; return Math.sqrt(s/d.length); }
 
+  // ---------- voorbeluisteren (bibliotheek) ----------
+  var aud=null;
+  function audition(P,inst,notes,loopLen,loops){
+    stopAudition(); var g=graph(P); ac.resume();
+    var out=ac.createGain(); out.gain.value=0.9; out.connect(g.master);
+    var tn={input:out, graph:g, inst:inst}, spb=60/P.bpm, t0=ac.currentTime+0.06, L=loopLen||16, n=loops||2;
+    for(var k=0;k<n;k++) notes.forEach(function(x){ if(x.t>=L) return; var t=t0+(k*L+x.t)*spb; var vo=playNote(ac,tn,t,x.n,(x.v||100)/127); vo.stop(t+Math.max(0.03,x.d*spb)); });
+    var end=t0+n*L*spb; aud={out:out, end:end, timer:setTimeout(function(){ stopAudition(); if(aud===null && audition.onEnd) audition.onEnd(); },(end-ac.currentTime)*1000+400)};
+    return end;
+  }
+  function stopAudition(){ if(!aud) return; clearTimeout(aud.timer); var o=aud.out; aud=null; try{ o.gain.setTargetAtTime(0,ac.currentTime,0.02); setTimeout(function(){ try{ o.disconnect(); }catch(e){} },300); }catch(e){} }
+
   // ---------- offline renderen ----------
   // in stukken plannen, zodat lange projecten snel en zuinig renderen
   async function render(P,b0,b1,buffers,onProgress){
@@ -321,5 +346,5 @@ var SE = (function(){
   return {PRESETS:PRESETS, KIND_NL:KIND_NL, DRUM_KIND:DRUM_KIND, ctx:ctx, graph:graph, play:play, stop:stop, refresh:refresh, position:position,
     isPlaying:function(){ return T.playing; }, apply:function(P){ if(G) G.apply(P); }, autoAt:autoAt, setBpm:function(b){ if(G) G.setBpm(b); },
     liveOn:liveOn, liveOff:liveOff, preview:preview, inputs:inputs, openInput:openInput, recStart:recStart, recStop:recStop, inputLevel:inputLevel,
-    level:level, render:render, wav:wav};
+    level:level, render:render, wav:wav, audition:audition, stopAudition:stopAudition, auditioning:function(){ return !!aud; }};
 })();
