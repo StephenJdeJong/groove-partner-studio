@@ -20,7 +20,13 @@ Klik bovenaan op **Studio** voor een kleine DAW in de browser:
 - mixer met filter, delay, reverb, pan en meters;
 - Groove Partner ingebouwd: genereer een spoor of een complete band in één klik;
 - opnemen via je audio-interface (bijv. UMC404HD), spelen met een MIDI-keyboard of je computertoetsenbord, en sporen via MIDI op je RD-8 of Nord laten spelen (Chrome);
-- exporteren als WAV-mix of MIDI; je project wordt automatisch in de browser bewaard.
+- automatisering per spoor (volume, filter, pan, delay) met de A-knop;
+- effecten per spoor: 3-bands EQ, drive en compressor, met presets;
+- knippen (Cmd+T), regio's dempen (M), kopiëren/plakken, markers en tap-tempo;
+- met één klik een volledig arrangement (intro, opbouw, groove, break, drop, outro);
+- inteller en kwantiseren bij opnemen, velocity-balk in de pianorol;
+- meerdere projecten, automatisch bewaard in de browser;
+- exporteren als WAV-mix of MIDI.
 
 Vanuit de analyse zet **Open alles in de Studio** je opnames (uitgelijnd op tel 1) en de aanbevolen sporen meteen klaar.
 

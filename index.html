@@ -94,20 +94,25 @@
       <button id="sLoop" class="tgl" title="Loop aan/uit (C)">Loop</button>
       <button id="sMetro" class="tgl" title="Metronoom (K)">Klik</button>
       <button id="sPiano" class="tgl" title="Speel met je computertoetsenbord">Toetsenbord-piano</button>
+      <button id="sSplit" class="tgl" title="Knip de regio op de afspeelkop (Cmd+T)">Knip</button>
+      <button id="sMarker" class="tgl" title="Marker op de afspeelkop">+ Marker</button>
     </div>
     <div class="lcd slcd">
       <div><small>Positie</small><span id="sPos">1.1.1</span></div>
-      <div><small>Tempo</small><input id="sBpm" type="number" min="40" max="220" step="0.1" aria-label="Tempo"></div>
+      <div><small>Tempo <button id="sTap" class="tap" title="Tik het tempo in">tap</button></small><input id="sBpm" type="number" min="40" max="220" step="0.1" aria-label="Tempo"></div>
       <div><small>Toonsoort</small><span class="kk"><select id="sKey" aria-label="Grondtoon"></select><select id="sScale" aria-label="Toonladder"></select></span></div>
       <div class="hide-s"><small>Snap</small><select id="sSnap" aria-label="Snap"></select></div>
     </div>
     <div class="sacts">
+      <details class="menu" id="sProjMenu"><summary class="btn">Projecten</summary><div>
+        <div id="sProjList" class="projlist"></div>
+        <button data-proj="new">+ Nieuw project</button><button data-proj="dup">Dupliceer dit project</button><button data-proj="del">Verwijder dit project</button></div></details>
       <input id="sName" class="pname" aria-label="Projectnaam">
       <button id="sAddTrack">+ Spoor</button>
       <button id="sImport">Audio importeren</button><input type="file" id="sFile" accept="audio/*,.wav,.aif,.aiff,.mp3" multiple hidden>
       <button id="sUndo" title="Ongedaan maken (Cmd+Z)" aria-label="Ongedaan maken">↶</button>
       <details class="menu" id="sExpMenu"><summary class="btn">Exporteren</summary><div>
-        <button data-exp="wav">Mix als WAV (hele project)</button><button data-exp="loop">Mix als WAV (alleen loop)</button><button data-exp="midi">MIDI van alle instrumentsporen</button><button data-exp="new">Nieuw leeg project</button></div></details>
+        <button data-exp="wav">Mix als WAV (hele project)</button><button data-exp="loop">Mix als WAV (alleen loop)</button><button data-exp="midi">MIDI van alle instrumentsporen</button></div></details>
     </div>
   </div>
   <div class="sarr" id="sArr">
@@ -122,10 +127,20 @@
     </div>
   </div>
   <div class="sbot">
-    <nav class="stabs"><button data-st="editor" class="on">Editor</button><button data-st="mixer">Mixer</button><button data-st="inst">Instrument</button><button data-st="gp">Groove Partner</button><button data-st="rec">Opnemen & MIDI</button>
-      <span class="sinfo"><span id="sSaved">Wordt automatisch bewaard in deze browser</span> · spatie = afspelen · dubbelklik in een spoor = nieuwe regio</span></nav>
+    <nav class="stabs"><button data-st="editor" class="on">Editor</button><button data-st="mixer">Mixer</button><button data-st="inst">Spoor & instrument</button><button data-st="fx">Effecten</button><button data-st="gp">Groove Partner</button><button data-st="rec">Opnemen & MIDI</button>
+      <span class="sinfo"><span id="sSaved">Wordt automatisch bewaard in deze browser</span> · <button id="sHelpBtn" class="linkbtn">Sneltoetsen (?)</button></span></nav>
     <div id="sPane"></div>
   </div>
+  <div class="modal" id="sHelp" hidden><div class="mbox" role="dialog" aria-label="Sneltoetsen">
+    <h3>Sneltoetsen</h3>
+    <dl>
+      <dt>Spatie</dt><dd>Afspelen / stoppen</dd><dt>R</dt><dd>Opnemen</dd><dt>C</dt><dd>Loop aan/uit</dd><dt>K</dt><dd>Metronoom</dd><dt>Enter</dt><dd>Naar begin</dd>
+      <dt>Cmd+T</dt><dd>Knip regio op afspeelkop</dd><dt>M</dt><dd>Regio dempen</dd><dt>Cmd+C / Cmd+V</dt><dd>Regio kopiëren / plakken op afspeelkop</dd>
+      <dt>Cmd+D</dt><dd>Regio dupliceren</dd><dt>Delete</dt><dd>Regio, noot of spoor verwijderen</dd><dt>Cmd+Z</dt><dd>Ongedaan maken</dd>
+      <dt>Dubbelklik in spoor</dt><dd>Nieuwe MIDI-regio</dd><dt>Liniaal boven</dt><dd>Sleep de loop</dd><dt>Liniaal onder</dt><dd>Zet de afspeelkop</dd>
+      <dt>A (bij spoor)</dt><dd>Automatisering: klik = punt, sleep = verplaats, Alt-klik = weg</dd>
+      <dt>Toetsenbord-piano</dt><dd>A W S E D F T G Y H U J K = noten, Z/X = octaaf</dd>
+    </dl><button class="primary" data-close>Sluiten</button></div></div>
 </main>
 
 <footer class="foot">
