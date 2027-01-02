@@ -159,7 +159,7 @@ var STUDIO = (function(){
   // ---------- van analyse naar studio ----------
   async function fromAnalysis(d){
     await init();
-    if(P && songEnd()>0 && !confirm('Je huidige Studio-project wordt vervangen door je opnames en de aanbevolen sporen. Doorgaan?')) return;
+    if(P && songEnd()>0 && !await sure('Je huidige Studio-project wordt vervangen door je opnames en de aanbevolen sporen. Doorgaan?')) return;
     stop(); pushUndo();
     var A=d.A; P=newProject(); P.tracks=[]; P.bpm=A.bpm; P.key=A.key; P.scale=A.scale; P.name='Track in '+NAMES[A.key]+' · '+A.bpm+' BPM'; P.gpStyle=d.style;
     var lenB=4*Math.max(8,Math.ceil((A.duration-A.downbeat)/A.barSec));
@@ -184,8 +184,8 @@ var STUDIO = (function(){
   function renderHeads(){
     $('sTrCount').textContent=P.tracks.length+' sporen';
     $('sHeads').innerHTML=P.tracks.map(function(t){
-      var sub=t.type==='audio'?'Audio':(SE.KIND_NL[t.inst.kind]+' · '+t.inst.preset);
-      return '<div class="shead'+(sel.track===t.id?' sel':'')+'" data-t="'+t.id+'" style="--c:'+t.color+'"><span class="tn">'+(P.tracks.indexOf(t)+1)+'</span><span class="ti">'+KIND_IC[t.type==='audio'?'audio':t.inst.kind]+'</span><div class="snm"><b>'+esc(t.name)+'</b><small>'+esc(sub)+'</small></div>'+
+      var sub=t.type==='audio'?'Audio':(SE.catOf(t.inst.kind,t.inst.preset).label+' · '+t.inst.preset);
+      return '<div class="shead'+(sel.track===t.id?' sel':'')+'" data-t="'+t.id+'" style="--c:'+t.color+'"><span class="tn">'+(P.tracks.indexOf(t)+1)+'</span><span class="ti">'+(t.type==='audio'?'🎙':SE.catOf(t.inst.kind,t.inst.preset).ic)+'</span><div class="snm"><b>'+esc(t.name)+'</b><small>'+esc(sub)+'</small></div>'+
         '<div class="sbtns">'+(t.type==='inst'?'<button class="plus" data-tnew="'+t.id+'" title="Nieuwe regio op de afspeelkop (4 maten)">+</button>':'<button class="plus" data-timp="'+t.id+'" title="Audiobestand in dit spoor zetten">+</button>')+'<button data-tm="'+t.id+'" class="'+(t.mute?'on':'')+'" title="Dempen">M</button><button data-ts="'+t.id+'" class="'+(t.solo?'on':'')+'" title="Solo">S</button><button data-ta="'+t.id+'" class="arm'+(t.arm?' on':'')+'" title="Opname-klaar">R</button><button data-tauto="'+t.id+'" class="au'+(t.showAuto?' on':'')+'" title="Automatisering tonen">A</button></div></div>'+
         (t.showAuto?'<div class="shead ahead" style="--c:'+t.color+'"><select data-apar="'+t.id+'" aria-label="Te automatiseren parameter">'+AUTO_PARS.map(function(a){ return '<option value="'+a[0]+'"'+((t.autoPar||'vol')===a[0]?' selected':'')+'>'+a[1]+'</option>'; }).join('')+'</select><button data-aclr="'+t.id+'" title="Automatisering wissen">Wis</button></div>':'');
     }).join('')+'<button class="saddrow" id="sAddRow">+ Spoor toevoegen</button>';
@@ -281,7 +281,7 @@ var STUDIO = (function(){
   }
   // ---------- arrangement maken ----------
   function roleOf(t){ var g=t.regions.find(function(r){ return r.gp; }); if(g) return g.gp.role; if(t.type==='audio') return 'audio'; return t.inst.kind==='drums'?'drums':t.inst.kind==='bass'?'bass':t.inst.kind==='keys'?'stabs':'pad'; }
-  function makeArrangement(){
+  async function makeArrangement(){
     var amb=(P.gpStyle||'')==='ambient';
     var secs=amb?[['Intro',16],['Opbouw',16],['Kern',32],['Adem',8],['Kern 2',32],['Outro',16]]:[['Intro',16],['Opbouw',16],['Groove',32],['Break',16],['Drop',32],['Groove 2',16],['Outro',16]];
     var act={drums:['Intro','Opbouw','Groove','Drop','Groove 2','Outro'], perc:['Opbouw','Groove','Drop','Groove 2'], bass:['Opbouw','Groove','Drop','Groove 2','Kern','Kern 2'],
@@ -289,7 +289,7 @@ var STUDIO = (function(){
     if(amb) act.drums=[];
     var tracks=P.tracks.filter(function(t){ return t.type==='inst' && t.regions.some(function(r){ return r.notes&&r.notes.length; }); });
     if(!tracks.length){ toast('Maak eerst een paar instrumentsporen (bijv. met Instant band).'); return; }
-    if(!confirm('Groove Partner maakt een volledig arrangement van '+secs.reduce(function(a,s){return a+s[1];},0)+' maten met de patronen van je instrumentsporen. Bestaande instrumentregio\u2019s worden vervangen. Doorgaan?')) return;
+    if(!await sure('Groove Partner maakt een volledig arrangement van '+secs.reduce(function(a,s){return a+s[1];},0)+' maten met de patronen van je instrumentsporen. Bestaande instrumentregio\u2019s worden vervangen. Doorgaan?')) return;
     pushUndo();
     tracks.forEach(function(t){ var tpl=t.regions.find(function(r){ return r.notes&&r.notes.length; }), role=roleOf(t), on=act[role]||act.stabs, pos=0;
       t.regions=[]; secs.forEach(function(s){ if(on.indexOf(s[0])>=0){ var c=clone(tpl); c.id=uid(); c.start=pos*4; c.len=s[1]*4; c.phase=0; c.muted=false; t.regions.push(c); } pos+=s[1]; }); });
@@ -310,7 +310,7 @@ var STUDIO = (function(){
     $('sProjList').innerHTML=list.map(function(p){ return '<button data-open="'+p.id+'" class="'+(p.id===P.id?'cur':'')+'"><b>'+esc(p.name)+'</b><small>'+new Date(p.updated).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</small></button>'; }).join('')||'<p class="note">Nog geen projecten.</p>';
   }
   async function openProject(id){ stop(); await load(id); changed(); toast('Project geopend: '+P.name); }
-  async function deleteProject(){ if(!confirm('Project "'+P.name+'" verwijderen? Dit kan niet ongedaan worden gemaakt.')) return;
+  async function deleteProject(){ if(!await sure('Project "'+P.name+'" verwijderen? Dit kan niet ongedaan worden gemaakt.')) return;
     var list=((await get('projects'))||[]).filter(function(x){ return x.id!==P.id; }); await put('projects',list); await put('proj:'+P.id,null);
     stop(); if(list.length) await load(list[0].id); else { P=newProject(); } changed(); }
   function duplicateProject(){ var c=clone(P); c.id=uid(); c.name=P.name+' (kopie)'; P=c; undoStack=[]; changed(); toast('Kopie gemaakt'); }
@@ -460,8 +460,9 @@ var STUDIO = (function(){
       '<button data-mv="-1">Omhoog</button><button data-mv="1">Omlaag</button><button data-dup="1">Dupliceer spoor</button><button data-del="1">Verwijder spoor</button></div>';
     if(t.type==='audio') return h+'<p class="note">Audiospoor. Importeer een bestand of neem op via je audio-interface (tab Opnemen & MIDI). Effecten en volume vind je in de mixer.</p></div>';
     var inst=t.inst, p=inst.params;
-    h+='<label>Instrument<select data-kind>'+Object.keys(SE.PRESETS).map(function(k){ return '<option value="'+k+'"'+(k===inst.kind?' selected':'')+'>'+SE.KIND_NL[k]+'</option>'; }).join('')+'</select></label>';
-    h+='<label>Klank<select data-preset>'+Object.keys(SE.PRESETS[inst.kind]).map(function(k){ return '<option'+(k===inst.preset?' selected':'')+'>'+esc(k)+'</option>'; }).join('')+'</select></label>';
+    var cat=SE.catOf(inst.kind,inst.preset);
+    h+='<label>Categorie<select data-icat>'+SE.CATS.map(function(c){ return '<option value="'+c.id+'"'+(c===cat?' selected':'')+'>'+esc(c.ic+' '+c.label)+'</option>'; }).join('')+'</select></label>';
+    h+='<label>Klank <span class="inav"><button data-inav="-1" title="Vorige klank">◀</button><button data-inav="1" title="Volgende klank">▶</button></span>'+instPick(t,'data-ipick')+'</label>';
     var sl=function(lbl,key,min,max,step){ return '<label>'+lbl+'<input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+(p[key]==null?0:p[key])+'" data-par="'+key+'"><span>'+(+(p[key]||0)).toFixed(step<1?2:0)+'</span></label>'; };
     if(inst.kind==='drums') h+=sl('Toonhoogte (halve tonen)','tune',-12,12,1)+sl('Uitsterftijd','decay',0.3,2.5,0.05);
     else if(inst.kind==='keys') h+=sl('Helderheid (Hz)','cut',500,12000,50)+sl('Volume','peak',0.02,0.3,0.01);
@@ -754,7 +755,7 @@ var STUDIO = (function(){
       '-',{l:'Dupliceer spoor', f:function(){ dupTrack(t); }}];
     if(t.type==='inst') it.push({l:'Bounce hele spoor naar audio', f:function(){ var a=Math.min.apply(null,t.regions.map(function(r){ return r.start; }).concat([1e9])), e=Math.max.apply(null,t.regions.map(function(r){ return r.start+r.len; }).concat([0])); if(e<=a){ toast('Dit spoor heeft nog geen regio\u2019s.'); return; } bounce(t,a,e,t.name); }});
     it.push({l:'Alle regio\u2019s kiezen', f:function(){ sel.many={}; t.regions.forEach(function(r){ sel.many[r.id]=1; sel.region=r.id; }); sel.track=t.id; renderLanes(); }},
-      '-',{l:'Verwijder spoor', danger:1, f:function(){ if(confirm('Spoor "'+t.name+'" verwijderen?')){ pushUndo(); P.tracks=P.tracks.filter(function(x){ return x!==t; }); setSel(null,null); changed(); } }});
+      '-',{l:'Verwijder spoor', danger:1, f:async function(){ if(await sure('Spoor "'+t.name+'" verwijderen?')){ pushUndo(); P.tracks=P.tracks.filter(function(x){ return x!==t; }); setSel(null,null); changed(); } }});
     return it;
   }
   function dupTrack(t){ pushUndo(); var c=clone(t); c.id=uid(); c.name+=' (kopie)'; c.regions.forEach(function(r){ r.id=uid(); }); P.tracks.splice(P.tracks.indexOf(t)+1,0,c); setSel(c.id,null); changed(); }
@@ -776,6 +777,18 @@ var STUDIO = (function(){
     var id=uid(); BUF[id]=nb; r.bufId=id; r.offset=Math.max(0,b.duration-(r.offset||0)-r.len*spb()); changed(false); toast('Omgekeerd'); }
   function normalizeAudio(r){ var b=BUF[r.bufId]; if(!b) return; var m=0; for(var c=0;c<b.numberOfChannels;c++){ var d=b.getChannelData(c); for(var i=0;i<d.length;i+=4) m=Math.max(m,Math.abs(d[i])); }
     if(m<1e-4) return; pushUndo(); r.gain=Math.min(8,0.89/m); changed(false); toast('Regio-volume: '+(20*Math.log10(r.gain)).toFixed(1)+' dB'); }
+
+  // ---------- bevestigen in huisstijl ----------
+  function sure(msg,opt){ opt=opt||{}; return new Promise(function(res){
+    var m=$('sConf'), danger=opt.danger!=null?opt.danger:/verwijder|overschr|vervang/i.test(msg), parts=String(msg).match(/^(.*?[?.])\s*(.*)$/)||[0,msg,''];
+    $('sConfT').textContent=opt.title||parts[1]; $('sConfM').textContent=opt.title?msg:(parts[2]||(/spoor/i.test(msg)&&/verwijder/i.test(msg)?'Het spoor en al zijn regio’s verdwijnen. Je kunt dit terugdraaien met Cmd+Z.':'')); $('sConfM').hidden=!$('sConfM').textContent;
+    $('sConfI').textContent=danger?'!':'?'; $('sConfI').className='cicon'+(danger?' danger':'');
+    var ok=$('sConfOk'); ok.textContent=opt.ok||(danger?(/verwijder/i.test(msg)?'Verwijderen':'Doorgaan'):'Doorgaan'); ok.className=danger?'primary':'primary alt';
+    m.hidden=false; setTimeout(function(){ ok.focus(); },20);
+    function done(v){ m.hidden=true; m.onclick=null; document.removeEventListener('keydown',kd,true); res(v); }
+    function kd(e){ if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); done(false); } else if(e.key==='Enter'){ e.stopPropagation(); e.preventDefault(); done(true); } }
+    document.addEventListener('keydown',kd,true);
+    m.onclick=function(e){ if(e.target===m||e.target.closest('[data-cno]')) done(false); else if(e.target.closest('[data-cok]')) done(true); }; }); }
 
   // ---------- vraagvenster ----------
   function ask(title,val){ return new Promise(function(res){ var m=$('sAsk'), i=$('sAskI'); $('sAskT').textContent=title; i.value=val||''; m.hidden=false; setTimeout(function(){ i.focus(); i.select(); },20);
@@ -952,8 +965,8 @@ var STUDIO = (function(){
     h+='<div class="isec'+(ISEC.trk?' closed':'')+'" data-isec="trk"><h5>Spoor: '+esc(t?t.name:'geen spoor')+'</h5><div class="ib-body">';
     if(t){
       h+=irow('Naam','<input data-ti="name" value="'+esc(t.name)+'">');
-      if(t.type==='inst') h+=irow('Instrument','<select data-ti="kind">'+opts(Object.keys(SE.PRESETS).map(function(k){ return [k,SE.KIND_NL[k]]; }),t.inst.kind)+'</select>')+
-        irow('Klank','<select data-ti="preset">'+opts(Object.keys(SE.PRESETS[t.inst.kind]).map(function(k){ return [k,k]; }),t.inst.preset)+'</select>')+
+      if(t.type==='inst') h+=irow('Categorie','<span class="v">'+esc(SE.catOf(t.inst.kind,t.inst.preset).ic+' '+SE.catOf(t.inst.kind,t.inst.preset).label)+'</span>')+
+        irow('Klank',instPick(t,'data-ti="ipick"'))+
         irow('MIDI-uit','<input type="checkbox" data-ti="mo"'+(t.midiOut.on?' checked':'')+'>')+irow('MIDI-kanaal','<input type="number" min="1" max="16" value="'+t.midiOut.ch+'" data-ti="moch">');
       else h+=irow('Ingang','<span class="v">'+(recPair?'3 + 4 (Nord)':'1 + 2 (RD-8)')+'</span>');
       h+='<div class="swatches" style="flex-wrap:wrap">'+COLORS.map(function(c){ return '<button data-col="'+c+'" style="background:'+c+';width:18px;height:18px;min-height:18px" class="'+(t.color===c?'on':'')+'" aria-label="Kleur"></button>'; }).join('')+'</div>';
@@ -976,6 +989,7 @@ var STUDIO = (function(){
       if(d.ti==='name') t.name=v||t.name;
       if(d.ti==='kind'){ var pre=Object.keys(SE.PRESETS[v])[0]; t.inst={kind:v,preset:pre,params:clone(SE.PRESETS[v][pre])}; }
       if(d.ti==='preset'){ t.inst.preset=v; t.inst.params=clone(SE.PRESETS[t.inst.kind][v]); }
+      if(d.ti==='ipick'){ setInst(t,v); changed(); SE.preview(P,t,t.inst.kind==='drums'?36:60+P.key); return; }
       if(d.ti==='mo') t.midiOut.on=e.target.checked;
       if(d.ti==='moch') t.midiOut.ch=Math.max(1,Math.min(16,+v||1));
       changed(); }
@@ -990,7 +1004,7 @@ var STUDIO = (function(){
       {l:'Transponeer …',f:async function(){ var v=await ask('Transponeer de gekozen regio\u2019s (halve tonen, bijv. 7 of -12)','12'); if(v==null) return; var n=parseInt(v,10)||0, l=selList().filter(function(x){ return x.r.notes; }); if(!l.length) return; pushUndo(); l.forEach(function(x){ x.r.notes.forEach(function(q){ q.n=Math.max(0,Math.min(127,q.n+n)); }); }); changed(false); }},
       {l:'Herhaal 4×',f:function(){ dupSelected(4); }},{l:'Cycle op selectie',k:'Cmd+U',f:cycleToSel},{l:'Bounce selectie naar audio',f:bounceSel},'-',
       {l:'Marker op afspeelkop',f:addMarker},{l:'Maak volledig arrangement',f:makeArrangement},{l:'Instant band (Groove Partner)',f:function(){ tab='gp'; UI.ed=true; renderPane(); applyLayout(); }}];
-    if(m==='track') return [{l:'Nieuw spoor …',k:'⌥Cmd+N',f:openAddTrack},{l:'Dupliceer spoor',f:function(){ var t=selTrack(); if(t) dupTrack(t); }},{l:'Verwijder spoor',f:function(){ var t=selTrack(); if(t && confirm('Spoor "'+t.name+'" verwijderen?')){ pushUndo(); P.tracks=P.tracks.filter(function(x){ return x!==t; }); setSel(null,null); changed(); } }},'-',
+    if(m==='track') return [{l:'Nieuw spoor …',k:'⌥Cmd+N',f:openAddTrack},{l:'Dupliceer spoor',f:function(){ var t=selTrack(); if(t) dupTrack(t); }},{l:'Verwijder spoor',f:async function(){ var t=selTrack(); if(t && await sure('Spoor "'+t.name+'" verwijderen?')){ pushUndo(); P.tracks=P.tracks.filter(function(x){ return x!==t; }); setSel(null,null); changed(); } }},'-',
       {l:'Automatisering tonen/verbergen',k:'A',f:function(){ var t=selTrack(); if(t){ t.showAuto=!t.showAuto; render(true); save(); } }},{l:'Bounce spoor naar audio',f:function(){ var t=selTrack(); if(t&&t.type==='inst') trackMenu(t).find(function(x){ return x.l&&/Bounce/.test(x.l); }).f(); }},'-',
       {l:'Alle solo\u2019s uit',f:function(){ P.tracks.forEach(function(t){ t.solo=false; }); changed(false); }},{l:'Alle dempingen uit',f:function(){ P.tracks.forEach(function(t){ t.mute=false; }); changed(false); }}];
     return [{l:(LIB.open?'✓ ':'')+'Bibliotheek',k:'Y',f:function(){ LIB.open=!LIB.open; renderLib(); }},{l:(UI.insp?'✓ ':'')+'Inspector',k:'I',f:function(){ UI.insp=!UI.insp; applyLayout(); saveUI(); }},{l:(UI.ed&&tab!=='mixer'?'✓ ':'')+'Editor',k:'E',f:function(){ toggleBottom('editor'); }},{l:(UI.ed&&tab==='mixer'?'✓ ':'')+'Mixer',k:'X',f:function(){ toggleBottom('mixer'); }},{l:(follow?'✓ ':'')+'Afspeelkop volgen',f:function(){ $('sFollow').click(); }},'-',
@@ -1033,8 +1047,8 @@ var STUDIO = (function(){
     } else if(LIB.tab==='snd'){
       var t=selTrack();
       h+='<p class="note">▶ = luisteren. <b>Gebruik</b> zet de klank op het gekozen spoor'+(t&&t.type==='inst'?' ('+esc(t.name)+')':'')+'; sleep naar een lege plek voor een nieuw spoor.</p>';
-      Object.keys(SE.PRESETS).forEach(function(k){ h+='<h4 style="--c:#888"><i></i>'+KIND_IC[k]+' '+SE.KIND_NL[k]+'</h4>';
-        Object.keys(SE.PRESETS[k]).forEach(function(pr){ var id='s:'+k+':'+pr, info=JSON.stringify({kind:'snd', ikind:k, preset:pr});
+      SE.CATS.forEach(function(c){ h+='<h4 style="--c:#888"><i></i>'+c.ic+' '+c.label+' <small>('+c.items.length+')</small></h4>';
+        c.items.forEach(function(x){ var k=x[0], pr=x[1], id='s:'+k+':'+pr, info=JSON.stringify({kind:'snd', ikind:k, preset:pr});
           h+='<div class="litem" draggable="true" data-lp=\''+esc(info)+'\'><button data-lprev="'+esc(id)+'" class="'+(LIB.playing===id?'on':'')+'">'+(LIB.playing===id?'■':'▶')+'</button><span>'+esc(pr)+'</span><button data-luse title="Gebruik op gekozen spoor">Gebruik</button></div>'; }); });
     } else {
       h+='<p class="note">Begin een nieuw project met een complete groove. Je huidige project blijft bewaard onder Projecten.</p>';
@@ -1054,7 +1068,7 @@ var STUDIO = (function(){
       else { var ch=chordFrom(r0+12,4); notes=ch.map(function(n){ return {t:0, d:3.5, n:n, v:95}; }).concat(chordFrom(r0+17,4).map(function(n){ return {t:4, d:3.5, n:n, v:95}; })); } }
     SE.audition(P,inst,notes,L,info.kind==='pat'?2:1); LIB.playing=id; renderLib();
   }
-  SE.audition.onEnd=function(){ LIB.playing=null; if(LIB.open) renderLib(); };
+  SE.audition.onEnd=function(){ LIB.playing=null; if(LIB.open) renderLib(); if(!$('sAdd').hidden) renderAdd(); };
   function newFromTemplate(style,inPlace){
     stop(); var S=STYLES[style];
     if(!inPlace){ var key=P.key, scale=S.scale||P.scale; P=newProject(); P.id=uid(); P.key=key; P.scale=scale; BUF={}; undoStack=[]; }
@@ -1067,32 +1081,41 @@ var STUDIO = (function(){
   }
 
   // ---------- nieuw-spoor-venster ----------
-  var ADD={kind:'drums', preset:null, count:1, region:true, gp:false};
-  var KINDS=[['audio','Audio','Opname van je RD-8, Nord of een bestand'],['drums','Drums','Stappen-sequencer met 909- en 808-klanken'],['bass','Bas-synth','Baslijnen: analoog, sub, acid, reese'],['poly','Poly-synth','Pads, stabs, plucks, leads'],['keys','Keys','Housepiano, orgel, Rhodes']];
+  var ADD={cat:'drums', pick:null, count:1, region:true, gp:false};
+  var CAT_ROLE={drums:'drums',bass:'bass',keys:'stabs',organ:'stabs',pads:'pad',leads:'lead',stabs:'stabs',plucks:'arp',mallets:'arp',orch:'pad',fx:'pad'};
+  var CAT_TXT={drums:'909, 808 en meer kits',bass:'Analoog, sub, acid, 808, FM',keys:'Piano, Rhodes, Wurli, DX, clavinet',organ:'M1, Korg, jazz, kerk',pads:'Warm, donker, glas, koor',leads:'Square, saw, acid, sync, fluit',stabs:'Dub, Chicago, techno, rave',plucks:'Pluck, arp, kalimba, harp',mallets:'Vibrafoon, marimba, bellen',orch:'Strijkers, pizzicato, blazers',fx:'Sweeps, laser, drones'};
   function openAddTrack(){ renderAdd(); $('sAdd').hidden=false; }
+  function catById(id){ return SE.CATS.find(function(c){ return c.id===id; }); }
   function renderAdd(){
-    var k=ADD.kind, presets=k==='audio'?[]:Object.keys(SE.PRESETS[k]); if(presets.length && presets.indexOf(ADD.preset)<0) ADD.preset=presets[0];
-    var role={drums:'drums',bass:'bass',poly:'pad',keys:'stabs'}[k];
-    var h='<h3>Nieuw spoor</h3><div class="kcards">'+KINDS.map(function(x){ return '<button class="kcard'+(x[0]===k?' on':'')+'" data-ak="'+x[0]+'"><span class="ic">'+KIND_IC[x[0]]+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'; }).join('')+'</div><div class="aform">';
-    if(k!=='audio') h+='<label>Klank<select data-apre>'+presets.map(function(p){ return '<option'+(p===ADD.preset?' selected':'')+'>'+esc(p)+'</option>'; }).join('')+'</select></label>';
-    h+='<label>Aantal sporen<input type="number" min="1" max="8" value="'+ADD.count+'" data-acnt></label>';
-    if(k!=='audio'){ h+='<label class="ck"><input type="checkbox" data-areg'+(ADD.region?' checked':'')+'> Maak meteen een regio van 4 maten op de afspeelkop (maat '+(Math.floor(playhead/4)+1)+')</label>'+
+    var c=ADD.cat==='audio'?null:catById(ADD.cat), keys=c?c.items.map(function(x){ return x.join('|'); }):[];
+    if(c && keys.indexOf(ADD.pick)<0) ADD.pick=keys[0];
+    var h='<h3>Nieuw spoor</h3><div class="kcards">'+'<button class="kcard'+(ADD.cat==='audio'?' on':'')+'" data-ak="audio"><span class="ic">🎙</span><b>Audio</b><small>RD-8, Nord of een bestand</small></button>'+
+      SE.CATS.map(function(x){ return '<button class="kcard'+(x.id===ADD.cat?' on':'')+'" data-ak="'+x.id+'"><span class="ic">'+x.ic+'</span><b>'+x.label+'</b><small>'+x.items.length+' klanken · '+CAT_TXT[x.id]+'</small></button>'; }).join('')+'</div>';
+    if(c) h+='<div class="sep" style="border:0;padding:0 0 6px">'+c.ic+' '+c.label+' · kies een klank (▶ = luisteren)</div><div class="plist">'+c.items.map(function(x){ var k=x.join('|'), id='s:'+x[0]+':'+x[1];
+      return '<div class="pitem'+(k===ADD.pick?' on':'')+'" data-apk="'+esc(k)+'"><button data-apv="'+esc(k)+'" class="'+(LIB.playing===id?'on':'')+'" aria-label="Luister">'+(LIB.playing===id?'■':'▶')+'</button><span>'+esc(x[1])+'</span></div>'; }).join('')+'</div>';
+    h+='<div class="aform"><label>Aantal sporen<input type="number" min="1" max="8" value="'+ADD.count+'" data-acnt></label>';
+    if(c){ var role=CAT_ROLE[c.id]; h+='<label class="ck"><input type="checkbox" data-areg'+(ADD.region?' checked':'')+'> Maak meteen een regio van 4 maten op de afspeelkop (maat '+(Math.floor(playhead/4)+1)+')</label>'+
       '<label class="ck"><input type="checkbox" data-agp'+(ADD.gp?' checked':'')+'> Vul die regio met een Groove Partner-patroon ('+REC.ROLE_NL[role].toLowerCase()+', '+esc(STYLES[P.gpStyle||'deep'].label)+')</label>'; }
     else h+='<p class="note" style="grid-column:1/-1">Daarna: sleep een WAV/MP3 in het spoor, of zet R aan en neem op via je UMC404HD (tab Opnemen & MIDI).</p>';
     $('sAdd').firstElementChild.innerHTML=h+'</div><div class="acts"><button data-acancel>Annuleer</button><button class="primary" data-ago>Maak spoor</button></div>';
   }
   function doAddTrack(){
-    var k=ADD.kind, n=Math.max(1,Math.min(8,ADD.count|0)); pushUndo(); var first=null;
+    SE.stopAudition(); LIB.playing=null;
+    var audio=ADD.cat==='audio', pk=audio?null:ADD.pick.split('|'), n=Math.max(1,Math.min(8,ADD.count|0)); pushUndo(); var first=null;
     for(var i=0;i<n;i++){
-      var nm=k==='audio'?'Audio '+(P.tracks.filter(function(t){ return t.type==='audio'; }).length+1):(ADD.preset+(n>1?' '+(i+1):''));
-      var t=k==='audio'?makeTrack('audio',nm):makeTrack('inst',nm,k,ADD.preset); P.tracks.push(t); if(!first) first=t;
-      if(k!=='audio' && ADD.region){ var role={drums:'drums',bass:'bass',poly:'pad',keys:'stabs'}[k];
-        if(ADD.gp){ var o=Object.assign(gpDefaults(role),P.gpLast?{style:P.gpLast.style,prog:P.gpLast.prog,chord:P.gpLast.chord,swing:P.gpLast.swing}:{}); o.role=role; o.variant=1+i; o.bars=4; var rg=gpRegion(o,Math.floor(playhead/4)*4,16); t.regions.push(rg); }
+      var nm=audio?'Audio '+(P.tracks.filter(function(t){ return t.type==='audio'; }).length+1):(pk[1]+(n>1?' '+(i+1):''));
+      var t=audio?makeTrack('audio',nm):makeTrack('inst',nm,pk[0],pk[1]); P.tracks.push(t); if(!first) first=t;
+      if(!audio && ADD.region){ var role=CAT_ROLE[ADD.cat];
+        if(ADD.gp){ var o=Object.assign(gpDefaults(role),P.gpLast?{style:P.gpLast.style,prog:P.gpLast.prog,chord:P.gpLast.chord,swing:P.gpLast.swing}:{}); o.role=role; if(role==='perc') o.ch=10; o.variant=1+i; o.bars=4; var rg=gpRegion(o,Math.floor(playhead/4)*4,16); t.regions.push(rg); }
         else createEmpty(t); }
     }
     $('sAdd').hidden=true; setSel(first.id,first.regions[0]?first.regions[0].id:null); tab=first.regions[0]?'editor':'inst'; changed();
     toast(n>1?n+' sporen gemaakt':'Spoor gemaakt'+(first.regions[0]?' met een regio · bewerk hem hieronder':''));
   }
+  // klankkeuze gegroepeerd per categorie
+  function instPick(t,attr){ return '<select '+attr+'>'+SE.CATS.map(function(c){ return '<optgroup label="'+esc(c.ic+' '+c.label)+'">'+c.items.map(function(x){ var k=x.join('|'); return '<option value="'+esc(k)+'"'+(x[0]===t.inst.kind&&x[1]===t.inst.preset?' selected':'')+'>'+esc(x[1])+'</option>'; }).join('')+'</optgroup>'; }).join('')+'</select>'; }
+  function setInst(t,k){ var x=k.split('|'); t.inst={kind:x[0], preset:x[1], params:clone(SE.PRESETS[x[0]][x[1]])}; }
+  function instStep(t,dir){ var all=[]; SE.CATS.forEach(function(c){ c.items.forEach(function(x){ all.push(x.join('|')); }); }); var i=all.indexOf(t.inst.kind+'|'+t.inst.preset); var k=all[(i+dir+all.length)%all.length]; pushUndo(); setInst(t,k); changed(); SE.preview(P,t,t.inst.kind==='drums'?36:60+P.key); toast(SE.catOf(t.inst.kind,t.inst.preset).label+' · '+t.inst.preset); }
 
   // ---------- stems en projectbestand ----------
   async function exportStems(){
@@ -1164,19 +1187,23 @@ var STUDIO = (function(){
     var lib=$('sLib');
     lib.addEventListener('dragstart',function(e){ var it=e.target.closest('[data-lp]'); if(!it) return; e.dataTransfer.setData('application/x-gp',it.dataset.lp); e.dataTransfer.effectAllowed='copy'; });
     lib.addEventListener('change',function(e){ if(e.target.dataset.lstyle!==undefined){ LIB.style=e.target.value; renderLib(); } });
-    lib.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var it=b.closest('[data-lp]'), info=it?JSON.parse(it.dataset.lp):null;
+    lib.addEventListener('click',async function(e){ var b=e.target.closest('button'); if(!b) return; var it=b.closest('[data-lp]'), info=it?JSON.parse(it.dataset.lp):null;
       if(b.dataset.lt){ LIB.tab=b.dataset.lt; renderLib(); return; }
       if(b.dataset.lprev){ libPreview(b.dataset.lprev,info); return; }
       if(b.dataset.ladd!==undefined){ var t=selTrack(), role=info.role; placePattern(info,t&&t.type==='inst'&&roleOf(t)===role?t:null,Math.floor(playhead/4)*4); return; }
       if(b.dataset.luse!==undefined){ var t2=selTrack(); placeSound(info,t2&&t2.type==='inst'?t2:null); return; }
-      if(b.dataset.tplnew){ if(confirm('Nieuw project beginnen met '+STYLES[b.dataset.tplnew].label+'? Je huidige project blijft bewaard onder Projecten.')) newFromTemplate(b.dataset.tplnew,false); return; } });
+      if(b.dataset.tplnew){ if(await sure('Nieuw project beginnen met '+STYLES[b.dataset.tplnew].label+'? Je huidige project blijft bewaard onder Projecten.')) newFromTemplate(b.dataset.tplnew,false); return; } });
     var am=$('sAdd');
-    am.addEventListener('click',function(e){ if(e.target===am||e.target.closest('[data-acancel]')){ am.hidden=true; return; } var b=e.target.closest('button'); if(!b) return;
-      if(b.dataset.ak){ ADD.kind=b.dataset.ak; ADD.preset=null; renderAdd(); } if(b.dataset.ago!==undefined) doAddTrack(); });
+    am.addEventListener('click',function(e){ if(e.target===am||e.target.closest('[data-acancel]')){ am.hidden=true; SE.stopAudition(); LIB.playing=null; return; } var b=e.target.closest('button'); if(!b) return;
+      if(b.dataset.ak){ ADD.cat=b.dataset.ak; ADD.pick=null; renderAdd(); }
+      if(b.dataset.apv){ var x=b.dataset.apv.split('|'); ADD.pick=b.dataset.apv; libPreview('s:'+x[0]+':'+x[1],{kind:'snd',ikind:x[0],preset:x[1]}); renderAdd(); return; }
+      if(b.dataset.ago!==undefined) doAddTrack(); });
+    am.addEventListener('click',function(e){ var it=e.target.closest('[data-apk]'); if(!it||e.target.closest('button')) return; ADD.pick=it.dataset.apk; renderAdd(); });
+    am.addEventListener('dblclick',function(e){ var it=e.target.closest('[data-apk]'); if(!it) return; ADD.pick=it.dataset.apk; doAddTrack(); });
     am.addEventListener('change',function(e){ var d=e.target.dataset; if(d.apre!==undefined) ADD.preset=e.target.value; if(d.acnt!==undefined) ADD.count=+e.target.value; if(d.areg!==undefined){ ADD.region=e.target.checked; if(!ADD.region) ADD.gp=false; renderAdd(); } if(d.agp!==undefined){ ADD.gp=e.target.checked; if(ADD.gp) ADD.region=true; renderAdd(); } });
-    $('sExpMenu').addEventListener('click',function(e){ var b=e.target.closest('[data-exp]'); if(!b) return; $('sExpMenu').removeAttribute('open');
+    $('sExpMenu').addEventListener('click',async function(e){ var b=e.target.closest('[data-exp]'); if(!b) return; $('sExpMenu').removeAttribute('open');
       var k=b.dataset.exp; if(k==='wav') exportWav(false); if(k==='loop') exportWav(true); if(k==='midi') exportMidi(); if(k==='stems') exportStems(); if(k==='json') exportJson(); if(k==='openjson') $('sJson').click();
-      if(k==='new' && confirm('Nieuw leeg project beginnen? Het huidige project wordt overschreven.')){ stop(); pushUndo(); P=newProject(); BUF={}; playhead=0; setSel(null,null); changed(); } });
+      if(k==='new' && await sure('Nieuw leeg project beginnen? Het huidige project wordt overschreven.')){ stop(); pushUndo(); P=newProject(); BUF={}; playhead=0; setSel(null,null); changed(); } });
     var lanes=$('sLanes'); lanes.addEventListener('pointerdown',onLanesDown); lanes.addEventListener('dblclick',onLanesDbl);
     document.addEventListener('pointermove',function(e){ onMove(e); onRulerMove(e); onRollMove(e); onAutoMove(e); if(vdrag) velAt(e); });
     document.addEventListener('pointerup',function(){ onUp(); onRulerUp(); onRollUp(); onAutoUp(); if(vdrag){ vdrag=false; changed(false); } });
@@ -1193,7 +1220,7 @@ var STUDIO = (function(){
       if(b.dataset.proj==='dup') duplicateProject();
       if(b.dataset.proj==='del') deleteProject(); });
     $('sRuler').addEventListener('pointerdown',onRulerDown);
-    $('viewStudio').addEventListener('click',function(e){
+    $('viewStudio').addEventListener('click',async function(e){
       var st=e.target.closest('[data-selt]'); if(st){ setSel(st.dataset.selt,null); renderHeads(); renderLanes(); renderPane(); return; }
       var ec=e.target.closest('canvas[data-openfx]'); if(ec){ setSel(ec.dataset.openfx,null); tab='fx'; UI.ed=true; render(true); applyLayout(); return; }
       var b=e.target.closest('button'); if(!b) return; var d=b.dataset;
@@ -1211,7 +1238,7 @@ var STUDIO = (function(){
       if(d.col){ pushUndo(); selTrack().color=d.col; changed(); return; }
       if(d.mv){ var i=P.tracks.indexOf(selTrack()), j=i+(+d.mv); if(j>=0&&j<P.tracks.length){ pushUndo(); var tt=P.tracks[i]; P.tracks[i]=P.tracks[j]; P.tracks[j]=tt; changed(); } return; }
       if(d.dup){ pushUndo(); var c=clone(selTrack()); c.id=uid(); c.name+=' (kopie)'; c.regions.forEach(function(r){ r.id=uid(); }); P.tracks.splice(P.tracks.indexOf(selTrack())+1,0,c); setSel(c.id,null); changed(); return; }
-      if(d.del){ var tdel=selTrack(); if(confirm('Spoor "'+tdel.name+'" verwijderen?')){ pushUndo(); P.tracks=P.tracks.filter(function(x){ return x!==tdel; }); setSel(null,null); changed(); } return; }
+      if(d.del){ var tdel=selTrack(); if(await sure('Spoor "'+tdel.name+'" verwijderen?')){ pushUndo(); P.tracks=P.tracks.filter(function(x){ return x!==tdel; }); setSel(null,null); changed(); } return; }
       if(b.id==='sAddRow'||b.id==='sAddTrack'||b.id==='sAddTrack2'){ openAddTrack(); return; }
       if(d.tpl){ newFromTemplate(d.tpl,true); return; }
       if(d.newreg){ createRegionAt(selTrack(),playhead,false); return; }
@@ -1224,6 +1251,7 @@ var STUDIO = (function(){
       if(d.sx){ stepAction(d.sx); return; }
       if(d.aud){ var ra=selRegion(); if(d.aud==='norm') normalizeAudio(ra); if(d.aud==='rev') reverseAudio(ra); if(d.aud==='fit'){ pushUndo(); ra.len=Math.max(4,Math.round(ra.len/4)*4); changed(false); } return; }
       if(d.em){ editMode=d.em; renderPane(); return; }
+      if(d.inav){ instStep(selTrack(),+d.inav); return; }
       if(d.step!==undefined){ var r=selRegion(), s=+d.step, n=+d.n, i=r.notes.findIndex(function(x){ return x.n===n && Math.abs(x.t*4-s)<0.01; }); pushUndo();
         if(i>=0 && !(e.shiftKey && r.notes[i].v<115)) r.notes.splice(i,1); else if(i>=0) r.notes[i].v=127; else { r.notes.push({t:s/4, d:0.25, n:n, v:e.shiftKey?127:100}); SE.preview(P,selTrack(),n); }
         changed(false); return; }
@@ -1257,6 +1285,8 @@ var STUDIO = (function(){
       if(d.chord!==undefined){ PR.chord=+v; }
       if(d.roff!==undefined){ pushUndo(); selRegion().offset=Math.max(0,+v); changed(false); }
       if(d.kind!==undefined){ pushUndo(); var pre=Object.keys(SE.PRESETS[v])[0]; t.inst={kind:v,preset:pre,params:clone(SE.PRESETS[v][pre])}; changed(); }
+      if(d.ipick!==undefined){ pushUndo(); setInst(t,v); changed(); SE.preview(P,t,t.inst.kind==='drums'?36:60+P.key); }
+      if(d.icat!==undefined){ pushUndo(); setInst(t,catById(v).items[0].join('|')); changed(); SE.preview(P,t,t.inst.kind==='drums'?36:60+P.key); }
       if(d.preset!==undefined){ pushUndo(); t.inst.preset=v; t.inst.params=clone(SE.PRESETS[t.inst.kind][v]); changed(); }
       if(d.tname!==undefined){ pushUndo(); t.name=v; changed(); }
       if(d.mo!==undefined){ t.midiOut.on=e.target.checked; save(); if(SE.isPlaying()) SE.refresh(); }
@@ -1277,9 +1307,9 @@ var STUDIO = (function(){
   async function openIn(){ try{ var info=await SE.openInput($('sInput').value); inputOpen=true; toast('Ingang actief: '+info.label+' ('+info.channels+' kanalen)'); renderPane(); refreshInputs(); requestAnimationFrame(function lv(){ meters(); if(inputOpen && tab==='rec') requestAnimationFrame(lv); }); }
     catch(e){ toast('Geen toegang tot je audio-ingang: '+e.message); } }
   function active(){ return !$('viewStudio').hidden; }
-  function onKey(e){
+  async function onKey(e){
     if(!active()) return; var tag=e.target.tagName; if(/INPUT|SELECT|TEXTAREA/.test(tag)) return;
-    if(!$('sAdd').hidden||!$('sAsk').hidden){ if(e.key==='Escape'){ $('sAdd').hidden=true; } return; }
+    if(!$('sAdd').hidden||!$('sAsk').hidden||!$('sConf').hidden){ if(e.key==='Escape'){ $('sAdd').hidden=true; } return; }
     var k=e.key.toLowerCase(), mod=e.metaKey||e.ctrlKey;
     if(k==='escape'){ closeCtx(); $('sHelp').hidden=true; setTool('pointer'); PR.sel=new Set(); if($('sRollCv')) drawRoll(); return; }
     if(e.code==='Space'){ e.preventDefault(); toggle(); return; }
@@ -1300,7 +1330,7 @@ var STUDIO = (function(){
     if(mod) return;
     if(pianoOn){ if(k==='z'){ oct=Math.max(-3,oct-1); toast('Octaaf '+(4+oct)); return; } if(k==='x'){ oct=Math.min(3,oct+1); toast('Octaaf '+(4+oct)); return; }
       var s=KEYMAP[k]; if(s!=null){ if(!e.repeat) noteOn(60+oct*12+s,100); e.preventDefault(); return; } }
-    if(k==='backspace'||k==='delete'){ e.preventDefault(); if(delSelected()) return; var t2=selTrack(); if(t2 && confirm('Spoor "'+t2.name+'" verwijderen?')){ pushUndo(); P.tracks=P.tracks.filter(function(x){ return x!==t2; }); setSel(null,null); changed(); } return; }
+    if(k==='backspace'||k==='delete'){ e.preventDefault(); if(delSelected()) return; var t2=selTrack(); if(t2 && await sure('Spoor "'+t2.name+'" verwijderen?')){ pushUndo(); P.tracks=P.tracks.filter(function(x){ return x!==t2; }); setSel(null,null); changed(); } return; }
     var tools={'1':'pointer','2':'pencil','3':'scissors','4':'eraser','5':'mute'}; if(tools[k]){ setTool(tools[k]); return; }
     if(k==='m'){ muteSelected(); return; }
     if(k==='b'||k==='y'){ LIB.open=!LIB.open; renderLib(); return; }

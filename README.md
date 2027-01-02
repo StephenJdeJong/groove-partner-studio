@@ -99,3 +99,27 @@ Dubbelklik op `index.html`. Werkt in Chrome en Safari.
 - **Versleepbare editor**: sleep de balk boven de editor om hem hoger of lager te maken (dubbelklik klapt hem in of uit). De hoogte wordt bewaard.
 - **Pianorol**: noten gekleurd naar velocity zoals in Logic, met nootnamen.
 - **Sporen**: spoornummer en instrumenticoon. Fades zijn zichtbaar op audioregio's.
+
+## Nieuw in versie 7
+
+- **Eigen vensters in de huisstijl**: de browser-popups voor bevestigen (verwijderen, vervangen, nieuw project) zijn vervangen door een eigen venster. Enter bevestigt en Esc annuleert. De meldingen onderin hebben dezelfde stijl gekregen.
+- **70 klanken in 11 categorieën**:
+  - Drums & percussie
+  - Bas
+  - Piano & keys
+  - Orgels
+  - Synth-pads
+  - Synth-leads
+  - Stabs & akkoorden
+  - Plucks & arps
+  - Bells & mallets
+  - Orkest & blazers
+  - FX & texturen
+- **Nieuwe klankbronnen**:
+  - echte FM-synthese (DX-piano, FM-bel, FM-bas);
+  - clavinet, Wurli, vibrafoon met tremolo, marimba, glockenspiel, harp, pizzicato en kerkorgel;
+  - synths met vibrato, sub-oscillator, ruis, banddoorlaatfilter (koor), pitch-envelope (808-bas, laser) en unisono (supersaw, strijkers).
+- **Klank kiezen**:
+  - in het venster voor een nieuw spoor per categorie, met ▶ om te luisteren (dubbelklik maakt het spoor meteen);
+  - in de Inspector en het Instrument-tabblad in een keuzelijst die per categorie gegroepeerd is, met ◀ ▶ om door de klanken te bladeren;
+  - in de bibliotheek per categorie.
