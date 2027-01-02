@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=8">
-<link rel="stylesheet" href="css/studio.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/studio.css?v=9">
 </head>
 <body>
 
@@ -119,6 +119,7 @@
         <button id="sCountIn" class="tb" title="Inteller: 1 maat voor de opname" aria-label="Inteller">1234</button>
         <button id="sPiano" class="tb" title="Speel met je computertoetsenbord (Caps)" aria-label="Toetsenbord-piano">⌨</button>
         <button id="sClk" class="tb" title="Stuur MIDI-klok naar je RD-8 en Nord" aria-label="MIDI-klok">SYNC</button>
+        <button id="sPunch" class="tb" title="Punch-in: neem alleen op binnen het cycle-bereik" aria-label="Punch-in">PUNCH</button>
       </div>
     </div>
     <div class="lcb-r">
@@ -136,6 +137,8 @@
     <div class="lmain">
       <div class="lmenu">
         <button class="lm" data-menu="edit">Wijzig</button><button class="lm" data-menu="func">Functies</button><button class="lm" data-menu="track">Spoor</button><button class="lm" data-menu="view">Weergave</button>
+        <span class="segb vw"><button data-vw="arr" class="on" title="Arrangement (Tab)">Arrangement</button><button data-vw="ses" title="Session View: clips en scènes live starten (Tab)">Session</button></span>
+        <button id="sSessFill" class="ib2 sesonly" title="Maak scènes van je arrangement (per marker of per 8 maten)">⤓ Uit arrangement</button><button id="sSessRec" class="ib2 sesonly" title="Neem je session-performance op in het arrangement">● Naar arrangement</button>
         <span class="lsep"></span>
         <button id="sAddTrack" class="ib" title="Nieuw spoor (Alt+Cmd+N)" aria-label="Nieuw spoor">＋</button>
         <div class="segb tools" role="group" aria-label="Gereedschap">
@@ -161,6 +164,7 @@
           <div class="srcol">
             <div class="sruler" id="sRuler" title="Bovenste helft: sleep de cycle. Onderste helft: klik voor de afspeelkop."></div>
             <div class="slanes" id="sLanes"></div>
+            <div class="sess" id="sSess" hidden></div>
             <i class="sph" id="sPh"></i>
           </div>
         </div>
@@ -177,7 +181,7 @@
     <h3>Sneltoetsen</h3>
     <dl>
       <dt>Spatie</dt><dd>Afspelen / stoppen</dd><dt>R</dt><dd>Opnemen</dd><dt>C</dt><dd>Loop aan/uit</dd><dt>K</dt><dd>Metronoom</dd><dt>Enter</dt><dd>Naar begin</dd>
-      <dt>1 t/m 5</dt><dd>Gereedschap: aanwijzer, potlood, schaar, gum, demper</dd><dt>Y · I · E · X</dt><dd>Bibliotheek · Inspector · Editor · Mixer</dd><dt>, en .</dt><dd>Maat terug / vooruit</dd><dt>Alt+← →</dt><dd>Regio's verschuiven (snap)</dd><dt>Cmd+J</dt><dd>MIDI-regio's samenvoegen</dd><dt>Cmd+U</dt><dd>Cycle op selectie</dd><dt>Cmd+X</dt><dd>Knippen naar klembord</dd><dt>Cmd+← → / ↑ ↓</dt><dd>Zoomen / spoorhoogte</dd><dt>Editor-rand</dt><dd>Sleep de balk boven de editor om hem hoger of lager te maken</dd><dt>Esc</dt><dd>Terug naar pijl, menu sluiten</dd>
+      <dt>1 t/m 5</dt><dd>Gereedschap: aanwijzer, potlood, schaar, gum, demper</dd><dt>Y · I · E · X</dt><dd>Bibliotheek · Inspector · Editor · Mixer</dd><dt>, en .</dt><dd>Maat terug / vooruit</dd><dt>Alt+← →</dt><dd>Regio's verschuiven (snap)</dd><dt>Cmd+J</dt><dd>MIDI-regio's samenvoegen</dd><dt>Cmd+U</dt><dd>Cycle op selectie</dd><dt>Cmd+X</dt><dd>Knippen naar klembord</dd><dt>Cmd+← → / ↑ ↓</dt><dd>Zoomen / spoorhoogte</dd><dt>Tab</dt><dd>Wissel tussen Arrangement en Session View</dd><dt>⇧Cmd+D</dt><dd>Track stack van gekozen sporen</dd><dt>Editor-rand</dt><dd>Sleep de balk boven de editor om hem hoger of lager te maken</dd><dt>Esc</dt><dd>Terug naar pijl, menu sluiten</dd>
       <dt>Potlood of dubbelklik</dt><dd>Nieuwe regio in een instrumentspoor (sleep voor de lengte)</dd>
       <dt>Rechtsklik</dt><dd>Menu op regio, spoor of lege plek</dd>
       <dt>Shift-klik / kader</dt><dd>Meerdere regio's kiezen</dd><dt>Alt-slepen</dt><dd>Regio kopiëren</dd>
@@ -193,6 +197,7 @@
   <div class="modal" id="sAsk" hidden><div class="mbox small" role="dialog"><h3 id="sAskT"></h3><input id="sAskI"><div class="acts"><button data-askc>Annuleer</button><button class="primary" data-asko>OK</button></div></div></div>
   <div class="modal" id="sConf" hidden><div class="mbox small conf" role="alertdialog" aria-labelledby="sConfT"><div class="chead"><span class="cicon" id="sConfI">?</span><h3 id="sConfT"></h3></div><p id="sConfM"></p><div class="acts"><button data-cno>Annuleer</button><button class="primary" id="sConfOk" data-cok>OK</button></div></div></div>
   <div class="ctx" id="sCtx" hidden></div>
+  <div id="sWins"></div>
 </main>
 
 <footer class="foot">
@@ -200,12 +205,12 @@
 </footer>
 <div id="toast" role="status"></div>
 
-<script src="js/gp-core.js?v=8"></script>
-<script src="js/dsp.js?v=8"></script>
-<script src="js/recommend.js?v=8"></script>
-<script src="js/engine.js?v=8"></script>
-<script src="js/studio-engine.js?v=8"></script>
-<script src="js/studio.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/gp-core.js?v=9"></script>
+<script src="js/dsp.js?v=9"></script>
+<script src="js/recommend.js?v=9"></script>
+<script src="js/engine.js?v=9"></script>
+<script src="js/studio-engine.js?v=9"></script>
+<script src="js/studio.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>

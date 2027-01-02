@@ -427,3 +427,69 @@ body.mode-studio .bar{grid-template-columns:1fr}
 @media(max-width:1440px){.mmeter{display:none}#sCountIn{display:none}}
 @media(max-width:1320px){#sRew,#sFwd{display:none}}
 @media(max-width:1900px){.lg .lcd>.lsig{display:none}}
+
+/* =================== v9: fase 2 =================== */
+.lg .sesonly{display:none}
+.lg.vses .sesonly{display:inline-flex}
+.lg .vw button{min-height:26px;height:26px;padding:0 10px;font-size:12px;background:#38383c}
+.lg .vw button.on{background:#64646b;color:#fff}
+#sSessRec.on{background:linear-gradient(#ff5b4d,#d2281c);color:#fff}
+/* session */
+.sess{position:relative;min-height:100%}
+.shd{display:flex;position:sticky;top:0;z-index:5;height:38px;background:linear-gradient(#38383c,#2e2e31);border-bottom:1px solid #111}
+.scol0{width:60px;flex:none;display:flex;align-items:center;justify-content:center;border-right:1px solid #151517}
+.scol0 button{min-height:22px;height:22px;min-width:26px;padding:0;font-size:10px;border-radius:4px;background:#3c3c41}
+.scol0 button.dim{opacity:.4}
+.scn{flex:none;display:flex;align-items:center;gap:6px;padding:0 8px;border-right:1px solid #151517;font-size:12px;font-weight:600;color:#d8d8dc;min-width:0}
+.scn span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.scn button{min-height:22px;height:22px;min-width:24px;padding:0;font-size:10px;border-radius:4px;background:#3c3c41}
+.scn button:hover{background:#4fd37a;color:#0b1a10}
+.scn.add button{min-width:auto;padding:0 8px;background:transparent;border-style:dashed;color:#9b9ba2}
+.srow2{display:flex;height:var(--th,62px);border-bottom:1px solid #18181a}
+.scell{flex:none;border-right:1px solid #1a1a1c;padding:4px;position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;cursor:default;min-width:0}
+.scell .cadd{color:#3f3f45;font-size:16px;text-align:center;opacity:0;transition:opacity .1s}
+.scell:hover .cadd{opacity:1}
+.scell.has{background:color-mix(in srgb,var(--c) 30%,#1f1f21);border-radius:5px;margin:3px 2px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 70%,#000);cursor:pointer;padding-left:32px}
+.scell.has b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f0f0f2}
+.scell.has small{font-size:10px;color:#b8b8be;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scell .clp{position:absolute;left:5px;top:50%;transform:translateY(-50%);min-height:22px;height:22px;width:22px;min-width:22px;padding:0;border-radius:50%;font-size:9px;background:#1a1a1c;border-color:#000}
+.scell.play{box-shadow:inset 0 0 0 2px #4fd37a}
+.scell.play .clp{background:#4fd37a;color:#0b1a10}
+.scell.queued{animation:blink .5s steps(2) infinite;box-shadow:inset 0 0 0 2px #e8bf3e}
+.scell.sel{outline:1.5px solid #fff;outline-offset:-1px}
+.scell .prog{position:absolute;left:0;bottom:0;height:3px;background:#4fd37a;width:0;border-radius:0 0 0 5px}
+.sfoot2{padding:10px 70px;color:#6d6d74;font-size:12px}
+/* bussen en stacks */
+.lg .shead.bus{background:linear-gradient(90deg,#3a3a3f,#333337)}
+.lg .shead.child .tn{border-right-width:3px}
+.lg .shead.child{padding-left:14px}
+.lg .shead .fold{width:26px;height:26px;min-height:26px;padding:0;justify-content:center;font-size:12px;background:#1d1d20;border-color:#111}
+.buslane{background:#262629}
+.kbar{position:absolute;height:3px;border-radius:2px;opacity:.85;pointer-events:none}
+.lg .sreg .tk{right:auto;left:auto;position:static;display:inline;margin-left:4px}
+.spunch{position:absolute;top:14px;height:6px;background:#ff4b3e;border-radius:2px;opacity:.85}
+#sPunch{font-size:10.5px;font-weight:700;letter-spacing:.04em}
+#sPunch.on{background:linear-gradient(#ff5b4d,#d2281c);color:#fff}
+/* kanaalstrip extra */
+.cs .slot.plug{background:#1a1a1c}
+.cs .slot.plug.on{background:linear-gradient(#7a62c9,#5d47a8);border-color:#2f2461;color:#fff}
+.cs .slot.add{color:#6d6d74;border-style:dashed;justify-content:center}
+.cs .slot.add:hover{color:#e8bf3e;border-color:#e8bf3e}
+/* plug-in-vensters */
+#sWins{position:fixed;inset:0;pointer-events:none;z-index:70}
+.pwin{position:absolute;pointer-events:auto;width:400px;background:linear-gradient(#35353a,#28282b);border:1px solid #0c0c0d;border-radius:10px;box-shadow:0 24px 60px #000c,inset 0 1px #ffffff14;overflow:hidden}
+.pwh{display:flex;align-items:center;gap:8px;padding:6px 8px;background:linear-gradient(#46464c,#38383c);border-bottom:1px solid #111;cursor:move;user-select:none}
+.pwh b{font-size:13px}.pwh small{color:#a3a3aa;font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pwh button{min-height:22px;height:22px;min-width:24px;padding:0 5px;font-size:11px;border-radius:5px;background:#2b2b2f}
+.pwh button.on{background:#4fd37a;color:#0b1a10}
+.pwdot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+.pwv{display:block;width:calc(100% - 20px);height:90px;margin:10px 10px 0;border-radius:6px;border:1px solid #000;background:#0f1214}
+.pwb{display:flex;flex-wrap:wrap;gap:12px 6px;padding:12px 10px 14px;justify-content:center}
+.wk{display:flex;flex-direction:column;align-items:center;gap:4px;width:70px;font-size:10.5px;color:#b8b8be;text-align:center}
+.knob.big{width:40px;height:40px}.knob.big i{height:13px;top:3px;transform-origin:50% 17px}
+.wsel{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:#b8b8be;width:110px}
+.wsel select{min-height:26px;height:26px;font-size:12px;background:#1b1b1d;border:1px solid #3c3c41;border-radius:5px}
+/* stappen met velocity, kans, ratchet */
+.st{font-size:9px;font-weight:700;color:#111;overflow:hidden}
+.st.on,.st.acc{background-image:linear-gradient(to top,rgba(255,255,255,.28) calc(var(--v,1)*100%),rgba(0,0,0,.25) 0)}
+.lg.vses .tooltip{display:none}

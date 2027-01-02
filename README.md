@@ -147,3 +147,26 @@ Dubbelklik op `index.html`. Werkt in Chrome en Safari.
   - op volume, kanaalfilter, pan, delay, reverb, synth-cutoff en -resonantie;
   - synchroon met de maat (1/16 tot 16 maten), in 5 vormen.
 - **Automatisering** nu ook op reverb-send, synth-cutoff en -resonantie.
+
+## Nieuw in versie 9 (fase 2)
+
+- **Session View** (Tab, of de knop Session):
+  - clips in een raster van sporen × scènes, zoals Live Loops en Ableton;
+  - clips en hele scènes starten op de volgende maat, met stopknoppen per spoor en voor alles;
+  - "⤓ Uit arrangement" maakt scènes van je markers (Intro, Groove, Drop …);
+  - "● Naar arrangement" neemt je live-performance op in het arrangement, en overschrijft wat daar stond.
+- **Plug-in-vensters**: versleepbare vensters met draaiknoppen en een grafisch display, voor Channel EQ, Compressor & Drive, het kanaalfilter en het synth-instrument (ADSR).
+- **6 nieuwe effecten** via "＋ effect" in de kanaalstrip: Chorus, Phaser, Tape Delay (synchroon met het tempo), Bitcrusher, Auto Filter en Saturator. Elk effect kun je aan- en uitzetten en verwijderen.
+- **Stepsequencer**:
+  - modi Aan/uit, Velocity, Kans (100/75/50/25 %) en Ratchet (×2 tot ×4);
+  - melodische sporen krijgen rijen met tonen uit de toonladder in plaats van drumklanken;
+  - de keuze tussen stappen en pianorol wordt apart onthouden voor drums en voor melodie.
+- **MIDI FX**:
+  - Chord Trigger met 11 akkoordtypes, waaronder diatonisch uit de toonladder; werkt ook live;
+  - Arpeggiator: omhoog, omlaag, op en neer of willekeurig, 1/32 tot 1/4, 1 tot 3 octaven, instelbare gate.
+- **Track stacks en bussen**:
+  - Shift-klik op spoornamen en dan ⇧Cmd+D, of Spoor › Maak track stack;
+  - stacks klap je in en uit;
+  - in de Inspector kies je per spoor de uitgang (Stereo Out of een bus).
+- **Punch-in** (knop PUNCH): neemt alleen op binnen het cycle-bereik, met 1 maat aanloop.
+- **Take-mappen**: opnieuw opnemen over een regio maakt een nieuwe take. Wissel via rechtsklik of de Inspector.
