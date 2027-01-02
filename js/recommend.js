@@ -14,7 +14,8 @@ var REC = (function(){
     var c={role:o.role, style:o.style, T:T, key:o.key, scale:o.scale, chord:o.chord||T.chord, voicing:o.voicing||T.voicing,
       bars:o.bars, energy:o.energy, progSeed:o.prog*7919+13, fill:o.fill, arpRate:o.arpRate||0, arpDir:o.arpDir||null,
       arpOct:o.arpOct||2, follow:null, dn:o.dmap==='gm'?DRUM_MAPS.gm:DRUM_MAPS.rd8};
-    c.chords=buildChords(c);
+    if(o.chordList && o.chordList.length){ c.chords=[]; var last=null; for(var bi=0;bi<c.bars;bi++){ var ch=o.chordList[bi]||last; if(!ch) ch=o.chordList.find(function(x){ return x; }); c.chords.push(ch); last=ch; } }
+    else c.chords=buildChords(c);
     var seed=o.variant*104729+ROLES.indexOf(c.role)*31+7, r=rng(seed);
     var ns=GENS[c.role](c,r), drum=c.role==='drums'||c.role==='perc';
     ns=evolve(ns,o.evo/100,c.bars,rng(seed+999),c.dn,drum);

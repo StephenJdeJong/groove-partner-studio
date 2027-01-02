@@ -170,3 +170,21 @@ Dubbelklik op `index.html`. Werkt in Chrome en Safari.
   - in de Inspector kies je per spoor de uitgang (Stereo Out of een bus).
 - **Punch-in** (knop PUNCH): neemt alleen op binnen het cycle-bereik, met 1 maat aanloop.
 - **Take-mappen**: opnieuw opnemen over een regio maakt een nieuwe take. Wissel via rechtsklik of de Inspector.
+
+## Nieuw in versie 10 (fase 3): de slimme functies uit Logic 12
+
+- **Akkoordspoor** (boven de sporen): klik op een maat voor een akkoord uit je toonladder. Het ⋯-menu biedt Chord ID, de Groove Partner-progressie, Session Players en wissen.
+- **Chord ID**: herkent per maat de akkoorden in een audioregio, zoals je Nord-opname, en zet ze op het akkoordspoor. Drumsporen worden overgeslagen.
+- **Session Players** (als de AI Session Players van Logic 12):
+  - Drummer, Bassist, Keyboardspeler, Padspeler, Arpeggiator en Leadspeler;
+  - een groot XY-vlak: eenvoudig ↔ complex, zacht ↔ luid;
+  - instelbaar karakter (18 stijlen), fills en varianten;
+  - ze volgen automatisch het akkoordspoor, de regiolengte en de toonsoort;
+  - "Zet om naar MIDI-regio" om de noten zelf te bewerken;
+  - "＋ Session Players" maakt in één klik een drummer, bassist en keys die je akkoorden volgen.
+- **Mastering Assistant** (slot op de Stereo Out):
+  - rendert en analyseert je hele mix: spectrum tegen een house/techno-doelcurve en stereobreedte;
+  - stelt EQ in op 4 banden (laag, modder, presence, lucht), plus breedte, compressie en luidheid;
+  - de luidheid wordt afgesteld op het gekozen doel (−14 tot −7 LUFS);
+  - karakters: Clean, Warm, Punch en Transparant;
+  - A/B-vergelijken met loudness-compensatie, en alle knoppen zijn daarna zelf bij te stellen.

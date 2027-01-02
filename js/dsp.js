@@ -290,5 +290,16 @@ var DSP = (function(){
     return out;
   }
 
-  return {analyze:analyze, peaks:peaks, SR:SR};
+  // Chord ID: akkoord per maat van één audiobestand (zoals Logic 12)
+  async function chordTrack(buffer,t0,barSec,nBars,key,scale){
+    var mono=await toMono(buffer), fr=await chromaFeatures(mono), tot=new Float64Array(12), tb=new Float64Array(12);
+    fr.forEach(function(f){ var s=f.e||1; for(var p=0;p<12;p++){ tot[p]+=f.c[p]/s; tb[p]+=f.b[p]/s; } });
+    if(key==null){ var K=keyAndScale(tot,tb); key=K.key; scale=K.scale; }
+    var out=[];
+    for(var bi=0;bi<nBars;bi++){ var a=t0+bi*barSec, e=a+barSec, c=new Float64Array(12), b=new Float64Array(12), en=0;
+      fr.forEach(function(f){ if(f.t>=a && f.t<e){ var s=f.e||1; for(var p=0;p<12;p++){ c[p]+=f.c[p]/s; b[p]+=f.b[p]/s; } en+=1; } });
+      var sum=c.reduce(function(x,y){ return x+y; },0); out.push(sum>0.5&&en>0?chordOf(c,b,key,scale):null); }
+    return {key:key, scale:scale, chords:out};
+  }
+  return {analyze:analyze, peaks:peaks, SR:SR, chordTrack:chordTrack};
 })();
