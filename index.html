@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=5">
-<link rel="stylesheet" href="css/studio.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/studio.css?v=6">
 </head>
 <body>
 
@@ -85,74 +85,98 @@
 </main>
 
 
-<main class="sv" id="viewStudio" hidden>
-  <div class="sbar">
-    <div class="tp">
-      <button id="sToStart" title="Naar begin (Enter)" aria-label="Naar begin">⏮</button>
-      <button id="sPlay" class="splay" title="Afspelen / stoppen (spatie)" aria-label="Afspelen">▶</button>
-      <button id="sRec" class="srec" title="Opnemen (R)" aria-label="Opnemen">●</button>
-      <button id="sLoop" class="tgl" title="Loop aan/uit (C)">Loop</button>
-      <button id="sMetro" class="tgl" title="Metronoom (K)">Klik</button>
-      <button id="sPiano" class="tgl" title="Speel met je computertoetsenbord">Toetsenbord-piano</button>
-      <button id="sSplit" class="tgl" title="Knip de regio op de afspeelkop (Cmd+T)">Knip</button>
-      <button id="sMarker" class="tgl" title="Marker op de afspeelkop">+ Marker</button>
-    </div>
-    <div class="lcd slcd">
-      <div><small>Positie</small><span id="sPos">1.1.1</span></div>
-      <div><small>Tempo <button id="sTap" class="tap" title="Tik het tempo in">tap</button></small><input id="sBpm" type="number" min="40" max="220" step="0.1" aria-label="Tempo"></div>
-      <div><small>Toonsoort</small><span class="kk"><select id="sKey" aria-label="Grondtoon"></select><select id="sScale" aria-label="Toonladder"></select></span></div>
-      <div class="hide-s"><small>Snap</small><select id="sSnap" aria-label="Snap"></select></div>
-    </div>
-    <div class="sacts">
-      <details class="menu" id="sProjMenu"><summary class="btn">Projecten</summary><div>
+<main class="sv lg" id="viewStudio" hidden>
+  <div class="lcb">
+    <div class="lcb-l">
+      <button id="sLibBtn" class="ib" title="Bibliotheek (Y)" aria-label="Bibliotheek">▤</button>
+      <button id="sInspBtn" class="ib on" title="Inspector (I)" aria-label="Inspector">ⓘ</button>
+      <button id="sEdBtn" class="ib on" title="Editors (E)" aria-label="Editors">✎</button>
+      <button id="sMixBtn" class="ib" title="Mixer (X)" aria-label="Mixer">≡</button>
+      <span class="lsep"></span>
+      <details class="menu" id="sProjMenu"><summary class="btn ib2">Projecten ▾</summary><div class="ml">
         <div id="sProjList" class="projlist"></div>
         <button data-proj="new">+ Nieuw project</button><button data-proj="dup">Dupliceer dit project</button><button data-proj="del">Verwijder dit project</button></div></details>
       <input id="sName" class="pname" aria-label="Projectnaam">
-      <button id="sAddTrack">+ Spoor</button>
-      <button id="sImport">Audio importeren</button><input type="file" id="sFile" accept="audio/*,.wav,.aif,.aiff,.mp3" multiple hidden><input type="file" id="sJson" accept=".gps,.json" hidden>
-      <button id="sUndo" title="Ongedaan maken (Cmd+Z)" aria-label="Ongedaan maken">↶</button><button id="sRedo" title="Opnieuw (Shift+Cmd+Z)" aria-label="Opnieuw">↷</button>
-      <details class="menu" id="sExpMenu"><summary class="btn">Exporteren</summary><div>
-        <button data-exp="wav">Mix als WAV (hele project)</button><button data-exp="loop">Mix als WAV (alleen loop)</button><button data-exp="midi">MIDI van alle instrumentsporen</button><button data-exp="stems">Losse sporen als WAV (stems)</button><button data-exp="json">Project als bestand (.gps)</button><button data-exp="openjson">Projectbestand openen …</button></div></details>
+    </div>
+    <div class="lcb-c">
+      <div class="tp">
+        <button id="sRew" class="tb" title="Maat terug (,)" aria-label="Maat terug">⏪</button>
+        <button id="sFwd" class="tb" title="Maat vooruit (.)" aria-label="Maat vooruit">⏩</button>
+        <button id="sToStart" class="tb" title="Naar begin (Enter)" aria-label="Naar begin">⏮</button>
+        <button id="sPlay" class="tb splay" title="Afspelen / stoppen (spatie)" aria-label="Afspelen">▶</button>
+        <button id="sRec" class="tb srec" title="Opnemen (R)" aria-label="Opnemen">●</button>
+        <button id="sLoop" class="tb cyc" title="Cycle / loop (C)" aria-label="Cycle">⟲</button>
+      </div>
+      <div class="lcd slcd">
+        <div class="lpos" id="sPosBox" title="Klik om naar een maat te gaan"><span id="sPos">1 1 1</span><small><b>MAAT</b> <b>TEL</b> <b>DEEL</b></small></div>
+        <div class="ltime"><span id="sTime">0:00.0</span><small>TIJD</small></div>
+        <div class="ltempo"><input id="sBpm" type="number" min="40" max="220" step="0.1" aria-label="Tempo"><small>TEMPO <button id="sTap" class="tap" title="Tik het tempo in">tap</button></small></div>
+        <div class="lsig"><span>4/4</span><small>MAATSOORT</small></div>
+        <div class="lkey"><span class="kk"><select id="sKey" aria-label="Grondtoon"></select><select id="sScale" aria-label="Toonladder"></select></span><small>TOONSOORT</small></div>
+      </div>
+      <div class="tp">
+        <button id="sMetro" class="tb" title="Metronoom (K)" aria-label="Metronoom">♩</button>
+        <button id="sCountIn" class="tb" title="Inteller: 1 maat voor de opname" aria-label="Inteller">1234</button>
+        <button id="sPiano" class="tb" title="Speel met je computertoetsenbord (Caps)" aria-label="Toetsenbord-piano">⌨</button>
+      </div>
+    </div>
+    <div class="lcb-r">
+      <i class="mmeter" title="Master-niveau"><u id="sMM"></u></i>
+      <button id="sUndo" class="ib" title="Ongedaan maken (Cmd+Z)" aria-label="Ongedaan maken">↶</button><button id="sRedo" class="ib" title="Opnieuw (Shift+Cmd+Z)" aria-label="Opnieuw">↷</button>
+      <button id="sImport" class="ib2" title="Audio importeren">Importeer</button><input type="file" id="sFile" accept="audio/*,.wav,.aif,.aiff,.mp3" multiple hidden><input type="file" id="sJson" accept=".gps,.json" hidden>
+      <details class="menu" id="sExpMenu"><summary class="btn ib2">Exporteer ▾</summary><div>
+        <button data-exp="wav">Mix als WAV (hele project)</button><button data-exp="loop">Mix als WAV (alleen cycle)</button><button data-exp="stems">Losse sporen als WAV (stems)</button><button data-exp="midi">MIDI van alle instrumentsporen</button><button data-exp="json">Project als bestand (.gps)</button><button data-exp="openjson">Projectbestand openen …</button></div></details>
+      <button id="sHelpBtn" class="ib" title="Sneltoetsen (?)" aria-label="Sneltoetsen">?</button>
     </div>
   </div>
-  <div class="satb">
-    <button id="sLibBtn" class="tgl" title="Bibliotheek met patronen, klanken en sjablonen (B)">▤ Bibliotheek</button>
-    <div class="segb tools" role="group" aria-label="Gereedschap">
-      <button data-tool="pointer" class="on" title="Pijl (1): kiezen, slepen, kader trekken">↖ Pijl</button>
-      <button data-tool="pencil" title="Potlood (2): klik in een spoor om een regio te maken">✎ Potlood</button>
-      <button data-tool="scissors" title="Schaar (3): klik in een regio om te knippen">✂ Schaar</button>
-      <button data-tool="eraser" title="Gum (4): klik op een regio om te verwijderen">⌫ Gum</button>
-      <button data-tool="mute" title="Demper (5): klik op een regio om te dempen">◌ Demp</button>
-    </div>
-    <label class="zl">Zoom<input type="range" id="sZoom" min="6" max="90" value="22" aria-label="Horizontaal zoomen"></label>
-    <label class="zl hide-s">Hoogte<input type="range" id="sTH" min="40" max="130" value="62" aria-label="Spoorhoogte"></label>
-    <button id="sFollow" class="tgl on" title="Tijdlijn volgt de afspeelkop">Volg</button>
-    <span class="tooltip" id="sToolHint">Pijl: klik op een regio om te kiezen, sleep om te verplaatsen. Rechtsklik voor meer opties.</span>
-  </div>
-  <div class="smid">
+  <div class="lbody">
     <aside class="slib" id="sLib" hidden></aside>
-    <div class="sarr" id="sArr">
-      <div class="scol">
-        <div class="scorner"><button id="sAddTrack2" class="primary">+ Spoor</button><span id="sTrCount"></span></div>
-        <div id="sHeads"></div>
+    <aside class="linsp" id="sInsp"></aside>
+    <div class="lmain">
+      <div class="lmenu">
+        <button class="lm" data-menu="edit">Wijzig</button><button class="lm" data-menu="func">Functies</button><button class="lm" data-menu="track">Spoor</button><button class="lm" data-menu="view">Weergave</button>
+        <span class="lsep"></span>
+        <button id="sAddTrack" class="ib" title="Nieuw spoor (Alt+Cmd+N)" aria-label="Nieuw spoor">＋</button>
+        <div class="segb tools" role="group" aria-label="Gereedschap">
+          <button data-tool="pointer" class="on" title="Aanwijzer (1)">↖</button>
+          <button data-tool="pencil" title="Potlood (2): klik in een spoor voor een regio">✎</button>
+          <button data-tool="scissors" title="Schaar (3)">✂</button>
+          <button data-tool="eraser" title="Gum (4)">⌫</button>
+          <button data-tool="mute" title="Demper (5)">◌</button>
+        </div>
+        <label class="zl">Snap<select id="sSnap" aria-label="Snap"></select></label>
+        <span class="tooltip" id="sToolHint"></span>
+        <button id="sSplit" hidden>Knip</button><button id="sMarker" hidden>Marker</button>
+        <label class="zl" title="Spoorhoogte">↕<input type="range" id="sTH" min="36" max="140" value="62" aria-label="Spoorhoogte"></label>
+        <label class="zl" title="Horizontaal zoomen (Cmd+← →)">↔<input type="range" id="sZoom" min="6" max="90" value="22" aria-label="Horizontaal zoomen"></label>
+        <button id="sFollow" class="ib on" title="Afspeelkop volgen (Catch)" aria-label="Volgen">⇥</button>
       </div>
-      <div class="srcol">
-        <div class="sruler" id="sRuler" title="Bovenste helft: sleep voor de loop. Onderste helft: klik voor de afspeelkop."></div>
-        <div class="slanes" id="sLanes"></div>
-        <i class="sph" id="sPh"></i>
+      <div class="smid">
+        <div class="sarr" id="sArr">
+          <div class="scol">
+            <div class="scorner"><button id="sAddTrack2" class="ib2">＋ Spoor</button><span id="sTrCount"></span></div>
+            <div id="sHeads"></div>
+          </div>
+          <div class="srcol">
+            <div class="sruler" id="sRuler" title="Bovenste helft: sleep de cycle. Onderste helft: klik voor de afspeelkop."></div>
+            <div class="slanes" id="sLanes"></div>
+            <i class="sph" id="sPh"></i>
+          </div>
+        </div>
+      </div>
+      <div class="ldiv" id="sDiv" title="Sleep om de editor hoger of lager te maken · dubbelklik = in- of uitklappen"><i></i></div>
+      <div class="sbot" id="sBot">
+        <nav class="stabs"><button data-st="editor" class="on">Pianorol / Stappen</button><button data-st="mixer">Mixer</button><button data-st="inst">Instrument</button><button data-st="fx">Effecten</button><button data-st="gp">Groove Partner</button><button data-st="rec">Opnemen & MIDI</button>
+          <span class="sinfo"><span id="sSaved">Wordt automatisch bewaard</span></span></nav>
+        <div id="sPane"></div>
       </div>
     </div>
-  </div>
-  <div class="sbot">
-    <nav class="stabs"><button data-st="editor" class="on">Editor</button><button data-st="mixer">Mixer</button><button data-st="inst">Spoor & instrument</button><button data-st="fx">Effecten</button><button data-st="gp">Groove Partner</button><button data-st="rec">Opnemen & MIDI</button>
-      <span class="sinfo"><span id="sSaved">Wordt automatisch bewaard in deze browser</span> · <button id="sHelpBtn" class="linkbtn">Sneltoetsen (?)</button></span></nav>
-    <div id="sPane"></div>
   </div>
   <div class="modal" id="sHelp" hidden><div class="mbox" role="dialog" aria-label="Sneltoetsen">
     <h3>Sneltoetsen</h3>
     <dl>
       <dt>Spatie</dt><dd>Afspelen / stoppen</dd><dt>R</dt><dd>Opnemen</dd><dt>C</dt><dd>Loop aan/uit</dd><dt>K</dt><dd>Metronoom</dd><dt>Enter</dt><dd>Naar begin</dd>
-      <dt>1 t/m 5</dt><dd>Gereedschap: pijl, potlood, schaar, gum, demper</dd><dt>B</dt><dd>Bibliotheek tonen / verbergen</dd><dt>Esc</dt><dd>Terug naar pijl, menu sluiten</dd>
+      <dt>1 t/m 5</dt><dd>Gereedschap: aanwijzer, potlood, schaar, gum, demper</dd><dt>Y · I · E · X</dt><dd>Bibliotheek · Inspector · Editor · Mixer</dd><dt>, en .</dt><dd>Maat terug / vooruit</dd><dt>Alt+← →</dt><dd>Regio's verschuiven (snap)</dd><dt>Cmd+J</dt><dd>MIDI-regio's samenvoegen</dd><dt>Cmd+U</dt><dd>Cycle op selectie</dd><dt>Cmd+X</dt><dd>Knippen naar klembord</dd><dt>Cmd+← → / ↑ ↓</dt><dd>Zoomen / spoorhoogte</dd><dt>Editor-rand</dt><dd>Sleep de balk boven de editor om hem hoger of lager te maken</dd><dt>Esc</dt><dd>Terug naar pijl, menu sluiten</dd>
       <dt>Potlood of dubbelklik</dt><dd>Nieuwe regio in een instrumentspoor (sleep voor de lengte)</dd>
       <dt>Rechtsklik</dt><dd>Menu op regio, spoor of lege plek</dd>
       <dt>Shift-klik / kader</dt><dd>Meerdere regio's kiezen</dd><dt>Alt-slepen</dt><dd>Regio kopiëren</dd>
@@ -174,12 +198,12 @@
 </footer>
 <div id="toast" role="status"></div>
 
-<script src="js/gp-core.js?v=5"></script>
-<script src="js/dsp.js?v=5"></script>
-<script src="js/recommend.js?v=5"></script>
-<script src="js/engine.js?v=5"></script>
-<script src="js/studio-engine.js?v=5"></script>
-<script src="js/studio.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/gp-core.js?v=6"></script>
+<script src="js/dsp.js?v=6"></script>
+<script src="js/recommend.js?v=6"></script>
+<script src="js/engine.js?v=6"></script>
+<script src="js/studio-engine.js?v=6"></script>
+<script src="js/studio.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

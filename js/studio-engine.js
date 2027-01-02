@@ -176,8 +176,8 @@ var SE = (function(){
     var kStart=Math.max(0,Math.floor((b0-base)/L)-1), kEnd=Math.floor((b1-base)/L);
     for(var k=kStart;k<=kEnd;k++) rg.notes.forEach(function(n){
       if(n.t>=L) return;
-      var t=n.t; if(sw>50){ var q=n.t*4; if(Math.abs(q-Math.round(q))<1e-6 && Math.round(q)%2===1) t+=(sw-50)/50*0.25; }
-      var b=base+k*L+t; if(b>=b0 && b<b1 && b>=rg.start-1e-9 && b<rg.start+rg.len) out.push({b:b, d:Math.min(n.d, rg.start+rg.len-b), n:n.n, v:n.v});
+      var t=rg.q?Math.min(L-1e-6,Math.round(n.t/rg.q)*rg.q):n.t; if(sw>50){ var q=t*4; if(Math.abs(q-Math.round(q))<1e-6 && Math.round(q)%2===1) t+=(sw-50)/50*0.25; }
+      var b=base+k*L+t; if(b>=b0 && b<b1 && b>=rg.start-1e-9 && b<rg.start+rg.len) out.push({b:b, d:Math.min(n.d, rg.start+rg.len-b), n:Math.max(0,Math.min(127,n.n+(rg.tp||0))), v:Math.max(1,Math.min(127,n.v+(rg.vo||0)))});
     });
     return out;
   }
@@ -197,12 +197,15 @@ var SE = (function(){
           if(st===null) return;
           var stopB=loopEnd?Math.min(end,loopEnd):end; if(stopB<=st) return;
           var off=(rg.offset||0)+(st-rg.start)*spb; if(off>=buf.duration) return;
-          var s=ctx.createBufferSource(); s.buffer=buf; var gg=ctx.createGain(); gg.gain.value=rg.gain==null?1:rg.gain; s.connect(gg); gg.connect(tn.input);
-          s.start(t0+(st-b0)*spb, off, Math.min(buf.duration-off,(stopB-st)*spb)); started.push(s);
+          var s=ctx.createBufferSource(); s.buffer=buf; var gg=ctx.createGain(), G0=rg.gain==null?1:rg.gain; gg.gain.value=G0; s.connect(gg); gg.connect(tn.input);
+          var ts=t0+(st-b0)*spb, dur=Math.min(buf.duration-off,(stopB-st)*spb), fi=rg.fadeIn||0, fo=rg.fadeOut||0, into=(st-rg.start)*spb;
+          if(fi>0 && into<fi){ gg.gain.setValueAtTime(G0*into/fi,ts); gg.gain.linearRampToValueAtTime(G0,ts+fi-into); }
+          if(fo>0 && stopB>=end-1e-6){ var te=ts+dur, fs=Math.max(ts,te-fo); gg.gain.setValueAtTime(G0,fs); gg.gain.linearRampToValueAtTime(0.0001,te); }
+          s.start(ts, off, dur); started.push(s);
         } else {
           if(end<=b0 || rg.start>=b1) return;
           regionNotes(rg,b0,b1).forEach(function(n){
-            var t=t0+(n.b-b0)*spb, dur=Math.max(0.03,n.d*spb);
+            var t=Math.max(t0,t0+(n.b-b0)*spb+(rg.dlms||0)/1000), dur=Math.max(0.03,n.d*spb);
             if(opts.midiOut && tr.midiOut && tr.midiOut.on){ if(isAudible(P,tr)) opts.midiOut(tr,n.n,n.v,t,dur); return; }
             var vo=playNote(ctx,tn,t,n.n,n.v/127); vo.stop(t+dur);
           });

@@ -80,3 +80,22 @@ Dubbelklik op `index.html`. Werkt in Chrome en Safari.
   - audiobestanden vanuit de Finder direct in een spoor slepen;
   - zoomen met Cmd+scrollen, spoorhoogte instellen, afspeelkop volgen.
 - **Extra klanken**: Reese bas, Electro bas, Orgelbas, Supersaw, Hoover, Belletjes, Ambient drone, Brass stab, Donkere Rhodes, Lo-fi piano, Korg-orgel, en 909-kits "Diep & lang" en "808 electro".
+
+## Nieuw in versie 6: Logic-indeling
+
+- **Bedieningsbalk zoals in Logic**:
+  - knoppen voor Bibliotheek (Y), Inspector (I), Editor (E) en Mixer (X);
+  - transport met maat terug en vooruit (, en .), naar begin, afspelen, opnemen en cycle;
+  - LCD-display met maat/tel/deel, tijd, tempo, maatsoort en toonsoort (klik op de positie om naar een maat te gaan);
+  - metronoom, inteller en toetsenbord-piano;
+  - niveaumeter van de master.
+- **Inspector links**:
+  - regio-instellingen die de noten zelf niet veranderen: kwantiseren, Q-swing, transponeren, velocity en vertraging; voor audio: gain, fade in, fade out en begin in het bestand;
+  - spoorinstellingen;
+  - twee kanaalstrips: het gekozen spoor en de Stereo Out.
+- **Kanaalstrips zoals in Logic**: EQ-plaatje, instrumentslot, Audio-FX-slots, sends naar Bus 1 (delay) en Bus 2 (reverb) met draaiknoppen, pan-knop, fader in dB met schaal, meter en piekwaarde, M/S/R en gekleurde naam.
+- **Mixer (X)** met een strip voor elk spoor plus Stereo Out.
+- **Menubalk boven de sporen**: Wijzig, Functies, Spoor en Weergave, met onder andere knippen (Cmd+X), samenvoegen (Cmd+J), cycle op selectie (Cmd+U), alles na de afspeelkop kiezen (Shift+F), verschuiven (Alt+← →), vast kwantiseren, transponeren, bounce van een selectie, en inzoomen, uitzoomen of alles passend tonen (Z).
+- **Versleepbare editor**: sleep de balk boven de editor om hem hoger of lager te maken (dubbelklik klapt hem in of uit). De hoogte wordt bewaard.
+- **Pianorol**: noten gekleurd naar velocity zoals in Logic, met nootnamen.
+- **Sporen**: spoornummer en instrumenticoon. Fades zijn zichtbaar op audioregio's.
