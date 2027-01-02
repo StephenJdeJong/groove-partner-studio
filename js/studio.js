@@ -1169,7 +1169,7 @@ var STUDIO = (function(){
       else if(t.type==='bus') h+=irow('Type','<span class="v">Track stack · '+P.tracks.filter(function(c){ return c.out===t.id; }).length+' sporen</span>');
       else h+=irow('Ingang','<span class="v">'+(recPair?'3 + 4 (Nord)':'1 + 2 (RD-8)')+'</span>');
       if(t.type!=='bus'){ var buses=P.tracks.filter(function(x){ return x.type==='bus'; }); h+=irow('Uitgang','<select data-tiout="1">'+opts([['','Stereo Out']].concat(buses.map(function(b){ return [b.id,b.name]; })),t.out||'')+'</select>'); }
-      h+='<div class="swatches" style="flex-wrap:wrap">'+COLORS.map(function(c){ return '<button data-col="'+c+'" style="background:'+c+';width:18px;height:18px;min-height:18px" class="'+(t.color===c?'on':'')+'" aria-label="Kleur"></button>'; }).join('')+'</div>';
+      h+='<div class="swatches iswatch">'+COLORS.map(function(c){ return '<button data-col="'+c+'" style="background:'+c+'" class="'+(t.color===c?'on':'')+'" aria-label="Kleur"></button>'; }).join('')+'</div>';
     } else h+='<p class="note" style="margin:2px 0">Klik op een spoornaam.</p>';
     h+='</div></div>';
     h+='<div class="isec'+(ISEC.strip?' closed':'')+'" data-isec="strip"><h5>Kanaalstrips</h5><div class="ib-body"><div class="istrips">'+(t?stripHTML(t,true):'')+masterHTML()+'</div></div></div>';

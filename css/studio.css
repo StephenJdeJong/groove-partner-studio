@@ -646,3 +646,5 @@ body.mode-studio .bar{grid-template-columns:1fr}
 .aitrk button{min-height:24px;height:24px;padding:0}
 .dev.aidev{width:470px}.dev.aian{width:290px}.dev.aiplan{width:580px}
 .dev.aidev,.dev.aian,.dev.aiplan{max-width:100%}
+.swatches.iswatch{flex-wrap:nowrap;gap:3px;width:100%}
+.swatches.iswatch button{flex:1 1 0;min-width:0;max-width:18px;width:auto;height:auto;min-height:0;aspect-ratio:1;border-width:2px}
