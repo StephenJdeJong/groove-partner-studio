@@ -530,11 +530,64 @@ var SE = (function(){
       for(var i=1;i<(type==='scale3'?3:4);i++){ var st=0; while(st<2 && q<n+30){ q++; if(inS(q)) st++; } out.push(q); } return out; }
     return (CHORDS[type]||[0]).map(function(x){ return n+x; }); }
   function hash(a){ a=(a^61)^(a>>>16); a=a+(a<<3); a=a^(a>>>4); a=Math.imul(a,0x27d4eb2d); a=a^(a>>>15); return (a>>>0)/4294967296; }
+  // ---------- MIDI FX-keten (zoals Logic: Scripter, Transposer, Randomizer …) ----------
+  var MFX_NL={scripter:'Scripter', transpose:'Transposer', scale:'Toonladder-kwantiser', velocity:'Velocity Processor', random:'Randomizer', length:'Notenlengte', repeat:'Note Repeater', chance:'Kans-poort'};
+  var MFX_DEF={scripter:{code:'',vals:{}}, transpose:{semi:0,oct:0}, scale:{mode:'near'}, velocity:{gain:1,off:0,comp:0,fix:0}, random:{pitch:0,range:12,time:0,vel:0}, length:{mult:1,fixed:0}, repeat:{count:2,rate:0.25,decay:0.3,tp:0}, chance:{p:0.75}};
+  var SCR={};
+  function scrCompile(code){ if(SCR[code]) return SCR[code]; var C={out:[],log:[],vals:{},P:null,cur:null,defs:[],err:null};
+    var spbOf=function(){ return 60/((C.P&&C.P.bpm)||120); };
+    function Ev(){ } Ev.prototype.send=function(){ C.out.push(this); }; Ev.prototype.sendAfterMilliseconds=function(ms){ var e=this.clone(); e.beatPos+=ms/1000/spbOf(); C.out.push(e); }; Ev.prototype.sendAfterBeats=function(b){ var e=this.clone(); e.beatPos+=b; C.out.push(e); }; Ev.prototype.sendAtBeat=function(b){ var e=this.clone(); e.beatPos=b; C.out.push(e); };
+    Ev.prototype.trace=function(){ C.log.push(String(this)); }; Ev.prototype.clone=function(){ var e=new this.constructor(this); return e; }; Ev.prototype.toString=function(){ return '['+this.constructor.name+' pitch:'+this.pitch+' velocity:'+this.velocity+' beatPos:'+(+this.beatPos).toFixed(3)+']'; };
+    function NoteOn(e){ this.pitch=60; this.velocity=100; this.channel=1; this.beatPos=1; this.articulationID=0; if(e) for(var k in e) if(Object.prototype.hasOwnProperty.call(e,k)) this[k]=e[k]; } NoteOn.prototype=Object.create(Ev.prototype); NoteOn.prototype.constructor=NoteOn;
+    function NoteOff(e){ NoteOn.call(this,e); if(!e) this.velocity=64; } NoteOff.prototype=Object.create(Ev.prototype); NoteOff.prototype.constructor=NoteOff;
+    function ControlChange(e){ this.number=1; this.value=0; this.beatPos=1; if(e) for(var k in e) this[k]=e[k]; } ControlChange.prototype=Object.create(Ev.prototype); ControlChange.prototype.constructor=ControlChange;
+    var PitchBend=ControlChange, ChannelPressure=ControlChange, PolyPressure=ControlChange, ProgramChange=ControlChange;
+    var NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    var api={ Trace:function(x){ C.log.push(String(x)); if(C.log.length>40) C.log.shift(); }, GetParameter:function(n){ var d=typeof n==='number'?C.defs[n]:C.defs.find(function(q){ return q.name===n; }); if(!d) return 0; var v=C.vals[d.name]; return v==null?(d.defaultValue==null?d.minValue||0:d.defaultValue):v; },
+      SetParameter:function(n,v){ var d=typeof n==='number'?C.defs[n]:C.defs.find(function(q){ return q.name===n; }); if(d) C.vals[d.name]=v; },
+      GetTimingInfo:function(){ var P=C.P||{}, b=C.cur?C.cur.beatPos:1; return {playing:true, tempo:P.bpm||120, meterNumerator:4, meterDenominator:4, blockStartBeat:b, blockEndBeat:b+0.25, cycling:!!(P.loop&&P.loop.on), leftCycleBeat:P.loop?P.loop.start*4+1:1, rightCycleBeat:P.loop?P.loop.end*4+1:17}; },
+      MIDI:{noteName:function(p){ return NN[p%12]+(Math.floor(p/12)-2); }, noteNumber:function(n){ var m=/^([A-G]#?)(-?\d)$/.exec(n); return m?NN.indexOf(m[1])+12*(+m[2]+2):-1; }, allNotesOff:function(){}, ccName:function(n){ return 'CC '+n; }, normalizeData:function(v){ return Math.max(0,Math.min(127,Math.round(v))); }, normalizeStatus:function(v){ return v; }, normalizeChannel:function(v){ return Math.max(1,Math.min(16,v)); }} };
+    try{ var f=new Function('NoteOn','NoteOff','Event','ControlChange','PitchBend','ChannelPressure','PolyPressure','ProgramChange','Trace','GetParameter','SetParameter','GetTimingInfo','MIDI',
+        '"use strict";\n'+code+'\n;return {H:typeof HandleMIDI==="function"?HandleMIDI:null, D:typeof PluginParameters!=="undefined"?PluginParameters:[], PC:typeof ParameterChanged==="function"?ParameterChanged:null, R:typeof Reset==="function"?Reset:null};');
+      var r=f(NoteOn,NoteOff,Ev,ControlChange,PitchBend,ChannelPressure,PolyPressure,ProgramChange,api.Trace,api.GetParameter,api.SetParameter,api.GetTimingInfo,api.MIDI);
+      C.H=r.H; C.defs=Array.isArray(r.D)?r.D.filter(function(d){ return d&&d.name; }):[]; C.PC=r.PC; if(!C.H) C.err='Geen functie HandleMIDI(event) gevonden. Het script stuurt de noten ongewijzigd door.'; }
+    catch(e){ C.err=(e&&e.message)||String(e); }
+    C.NoteOn=NoteOn; C.NoteOff=NoteOff; SCR[code]=C; return C; }
+  function scrRun(P,fx,notes){ var C=scrCompile(fx.params.code||''); C.P=P; C.vals=fx.params.vals=fx.params.vals||{}; if(!C.H) return notes;
+    var out=[]; try{ notes.forEach(function(n){ C.out=[]; var on=new C.NoteOn({pitch:n.n, velocity:n.v, beatPos:n.b+1, channel:1}); C.cur=on; C.H(on); var ons=C.out.filter(function(e){ return e instanceof C.NoteOn && !(e instanceof C.NoteOff) && e.velocity>0; });
+        C.out=[]; var off=new C.NoteOff({pitch:n.n, velocity:64, beatPos:n.b+n.d+1, channel:1}); C.cur=off; C.H(off); var offs=C.out.filter(function(e){ return e instanceof C.NoteOff || (e instanceof C.NoteOn && e.velocity===0); });
+        ons.forEach(function(e){ var j=-1; for(var i=0;i<offs.length;i++){ if(offs[i].pitch===e.pitch && offs[i].beatPos>e.beatPos-1e-6){ j=i; break; } } var end=j>=0?offs.splice(j,1)[0].beatPos:e.beatPos+n.d;
+          var nb=e.beatPos-1; out.push({b:nb, d:Math.max(0.02,end-e.beatPos), n:Math.max(0,Math.min(127,Math.round(e.pitch))), v:Math.max(1,Math.min(127,Math.round(e.velocity))), p:n.p, rt:n.rt}); }); });
+      C.err=null; }catch(e){ C.err='Fout in script: '+((e&&e.message)||e); return notes; }
+    return out; }
+  function scrInfo(code){ var C=scrCompile(code||''); return {err:C.err, defs:C.defs, log:C.log}; }
+  function snapScale(P,n,mode){ var iv=(typeof SCALES!=='undefined'&&SCALES[P.scale])?SCALES[P.scale].iv:[0,2,3,5,7,8,10], inS=function(q){ return iv.indexOf(((q-P.key)%12+12)%12)>=0; }; if(inS(n)) return n;
+    if(mode==='up'){ for(var u=1;u<12;u++) if(inS(n+u)) return n+u; } if(mode==='down'){ for(var d=1;d<12;d++) if(inS(n-d)) return n-d; }
+    for(var k=1;k<12;k++){ if(inS(n-k)) return n-k; if(inS(n+k)) return n+k; } return n; }
+  function mfxChain(P,tr,notes){ var list=(tr.mfx&&tr.mfx.list)||[], spb=60/P.bpm;
+    list.forEach(function(fx){ if(fx.on===false) return; var q=Object.assign({},MFX_DEF[fx.type],fx.params||{}), o=[];
+      var rnd=function(n,salt){ return hash(Math.round(n.b*960)*131+n.n*7+salt*104729+((fx.id||'').length*31)); };
+      if(fx.type==='scripter'){ fx.params=fx.params||{code:"",vals:{}}; notes=scrRun(P,fx,notes); return; }
+      notes.forEach(function(n){ var m=Object.assign({},n);
+        switch(fx.type){
+          case 'transpose': m.n+=Math.round(q.semi)+12*Math.round(q.oct); break;
+          case 'scale': m.n=snapScale(P,m.n,q.mode); break;
+          case 'velocity': m.v=q.fix>0?q.fix:m.v*q.gain+q.off; if(q.comp>0) m.v=m.v+(96-m.v)*q.comp; break;
+          case 'random': if(q.pitch>0 && rnd(n,1)<q.pitch) m.n=snapScale(P,m.n+Math.round((rnd(n,2)*2-1)*q.range),'near'); if(q.vel>0) m.v+=(rnd(n,3)*2-1)*q.vel; if(q.time>0) m.b=Math.max(0,m.b+(rnd(n,4)*2-1)*q.time/1000/spb); break;
+          case 'length': m.d=q.fixed>0?q.fixed:m.d*q.mult; break;
+          case 'chance': m.p=(m.p==null?1:m.p)*q.p; break;
+        }
+        m.n=Math.max(0,Math.min(127,Math.round(m.n))); m.v=Math.max(1,Math.min(127,Math.round(m.v))); m.d=Math.max(0.02,m.d); o.push(m);
+        if(fx.type==='repeat') for(var r=1;r<=Math.round(q.count);r++){ var vv=Math.round(m.v*Math.pow(1-q.decay,r)); if(vv<2) break; o.push(Object.assign({},m,{b:m.b+r*q.rate, d:Math.min(m.d,q.rate*0.9), n:Math.max(0,Math.min(127,m.n+r*Math.round(q.tp))), v:vv})); } });
+      notes=o; });
+    return notes; }
+  function preNotes(P,tr,rg,b0,b1){ var list=(tr.mfx&&tr.mfx.list)||[]; if(!list.some(function(f){ return f.on!==false; })) return regionNotes(rg,b0,b1);
+    return mfxChain(P,tr,regionNotes(rg,Math.max(rg.start,b0-8),b1)).filter(function(n){ return n.b>=b0-1e-9 && n.b<b1-1e-9; }).sort(function(a,b){ return a.b-b.b; }); }
   function mfxNotes(P,tr,rg,b0,b1){
     var m=tr.mfx||{}, ch=m.chord&&m.chord.on, ar=m.arp&&m.arp.on;
     var chordify=function(list){ if(!ch) return list; var o=[]; list.forEach(function(n){ chordOf(n.n,m.chord.type||'min',P).forEach(function(q,i){ if(q<=127) o.push(Object.assign({},n,{n:q,v:i?Math.max(1,Math.round(n.v*0.88)):n.v})); }); }); return o; };
-    if(!ar) return chordify(regionNotes(rg,b0,b1));
-    var A=m.arp, R=A.rate||0.25, src=chordify(regionNotes(rg,Math.max(rg.start,b0-32),b1)).filter(function(n){ return n.b+n.d>b0-1e-9; }), out=[];
+    if(!ar) return chordify(preNotes(P,tr,rg,b0,b1));
+    var A=m.arp, R=A.rate||0.25, src=chordify(preNotes(P,tr,rg,Math.max(rg.start,b0-32),b1)).filter(function(n){ return n.b+n.d>b0-1e-9; }), out=[];
     for(var s=Math.ceil((b0-rg.start)/R-1e-9)*R+rg.start; s<b1-1e-9; s+=R){ if(s<b0-1e-9) continue;
       var held=src.filter(function(n){ return n.b<=s+1e-6 && n.b+n.d>s+1e-6; }); if(!held.length) continue;
       var ps=[]; held.slice().sort(function(a,b){ return a.n-b.n; }).forEach(function(n){ if(ps.indexOf(n.n)<0) ps.push(n.n); });
@@ -742,5 +795,5 @@ var SE = (function(){
   return {PRESETS:PRESETS, CATS:CATS, catOf:catOf, KIND_NL:KIND_NL, DRUM_KIND:DRUM_KIND, ctx:ctx, graph:graph, play:play, stop:stop, refresh:refresh, position:position,
     isPlaying:function(){ return T.playing; }, apply:function(P){ if(G) G.apply(P); }, autoAt:autoAt, setBpm:function(b){ if(G) G.setBpm(b); },
     liveOn:liveOn, liveOff:liveOff, preview:preview, inputs:inputs, openInput:openInput, recStart:recStart, recStop:recStop, inputLevel:inputLevel,
-    level:level, render:render, wav:wav, spectrum:spectrum, LIVE:LIVE, PLUG_NL:PLUG_NL, PLUG_DEF:PLUG_DEF, chordOf:chordOf, setRecording:function(v){ T.recording=v; }, onsets:onsets, stretch:stretch, loudness:loudness, lufsNow:lufsNow, setBuffers:function(b){ BUFS=b||{}; }, setWarp:function(f){ WARPFN=f; }, triggers:triggers, audition:audition, stopAudition:stopAudition, auditioning:function(){ return !!aud; }};
+    level:level, render:render, wav:wav, spectrum:spectrum, LIVE:LIVE, PLUG_NL:PLUG_NL, PLUG_DEF:PLUG_DEF, MFX_NL:MFX_NL, MFX_DEF:MFX_DEF, scrInfo:scrInfo, mfxNotes:mfxNotes, chordOf:chordOf, setRecording:function(v){ T.recording=v; }, onsets:onsets, stretch:stretch, loudness:loudness, lufsNow:lufsNow, setBuffers:function(b){ BUFS=b||{}; }, setWarp:function(f){ WARPFN=f; }, triggers:triggers, audition:audition, stopAudition:stopAudition, auditioning:function(){ return !!aud; }};
 })();

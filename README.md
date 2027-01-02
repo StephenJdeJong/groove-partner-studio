@@ -198,3 +198,12 @@ Dubbelklik op `index.html`. Werkt in Chrome en Safari.
 - Synth-apparaat met oscillatoren (2 golfvormen), filter (LP/BP/HP), versterker en modulatie; drumcomputer met model, toonhoogte, uitsterven en pads om te beluisteren.
 - Insert-effecten direct in het rack: aan/uit, verwijderen, ＋ Effect.
 - **Schermtoetsenbord** (2 octaven) om klanken te spelen zonder Nord.
+
+## Versie 12 – MIDI FX, Scripter en ✦ AI-producer
+
+- **MIDI FX** (zoals in Logic): klik in een kanaalstrip op **＋ MIDI FX** of gebruik het ＋ MIDI FX-apparaat bij Instrument.
+  Keten met Scripter, Arpeggiator, Chord Trigger, Transposer, Toonladder-kwantiser, Velocity Processor, Randomizer, Notenlengte, Note Repeater en Kans-poort. Aan/uit, volgorde (◀ ▶) en verwijderen per apparaat.
+- **Scripter**: eigen JavaScript met de Logic-API: `HandleMIDI(event)`, `NoteOn`/`NoteOff`, `event.send()`, `sendAfterMilliseconds`, `sendAfterBeats`, `sendAtBeat`, `Trace`, `GetTimingInfo`, `PluginParameters` (lin, menu, checkbox) en `GetParameter`. Parameters worden draaiknoppen. Voorbeeldscripts: humanize, octaaf erbij, strum, accent, velocity-golf, kans per noot, MIDI-echo en open/dichte hats. ⌘/Ctrl+Enter voert uit. `ProcessMIDI` (noten genereren zonder input) wordt nog niet ondersteund.
+- **✦ AI-producer** (tab of ⇧A): analyseert tempo, toonsoort, akkoorden (Chord ID op je audio, of herkend in je MIDI) en welke rollen er al zijn. Beschrijf in gewone taal wat je wilt ("donkere techno met 303-bas en arp, zonder lead", "maak er een volledig nummer van"). Je krijgt een plan met sporen en klanken dat je kunt aanpassen, beluisteren en in één keer toevoegen (⌘Z maakt het ongedaan). De nieuwe sporen zijn Session Players die je akkoordspoor volgen.
+  - **Lokaal**: gratis en offline, begrijpt stijlen, artiesten, instrumenten, "zonder …", energie, toonsoort, BPM en aantal maten.
+  - **Claude**: met je eigen Anthropic API-sleutel (alleen in je browser bewaard). Alleen de analyse en je wens worden verstuurd, niet je audio.

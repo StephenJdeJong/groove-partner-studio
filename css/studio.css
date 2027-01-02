@@ -613,3 +613,36 @@ body.mode-studio .bar{grid-template-columns:1fr}
 .dev.narrow .dbody>.srw{align-items:center}
 .dev.narrow .wsel{width:100%}
 .dev.narrow .hwb{width:100%}
+/* =================== v12: MIDI FX, Scripter, AI-producer =================== */
+.cs .slot.mfx{border-color:#6a5acd66}.cs .slot.mfx.on{background:#3b2f6b;color:#e4dcff;border-color:#8f7dff}
+.dev.mfxd{--dc:#8f7dff}
+.dev.scrd .dbody{flex-direction:column;gap:8px}
+.scr{display:flex;flex-direction:column;gap:6px}
+.scrbar{display:flex;gap:6px}.scrbar select{flex:1}.scrbar .hwb{min-height:26px;height:26px;font-size:11.5px;padding:0 10px}
+.scred{width:100%;min-height:210px;resize:vertical;background:#0c0e11;color:#d7e3ee;border:1px solid #000;border-radius:6px;padding:8px 10px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:2;box-shadow:inset 0 1px 4px #000}
+.scred:focus{outline:1px solid #8f7dff}
+.scrst{font-size:11px;padding:3px 8px;border-radius:4px}.scrst.ok{color:#7fe0a0;background:#173021}.scrst.bad{color:#ffb4a8;background:#3a1714}
+.scrlog{margin:0;max-height:70px;overflow:auto;background:#0c0e11;border-radius:4px;padding:4px 8px;font:10.5px/1.4 ui-monospace,Menlo,monospace;color:#9fb3c4}
+.scrp{border-top:1px solid #ffffff10;padding-top:8px}
+.stabs .aitab{color:#d4c2ff}.stabs .aitab.on{color:#fff;box-shadow:inset 0 -2px #b48cff}
+.dev.aidev .dbody,.dev.aiplan .dbody{flex-direction:column;gap:10px}
+.aiin{width:100%;min-height:86px;resize:vertical;background:#0c0e11;color:#eee;border:1px solid #000;border-radius:8px;padding:10px 12px;font:13px/1.45 inherit;box-shadow:inset 0 1px 4px #000}
+.aiin:focus{outline:1px solid #b48cff}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{min-height:24px;height:auto;padding:4px 9px;font-size:11px;border-radius:12px;background:#24212d;border:1px solid #433a5c;color:#d4c2ff;text-align:left;line-height:1.25}
+.chips button:hover{border-color:#b48cff;color:#fff}
+.aiact{align-items:center;flex-wrap:wrap}.aiact .hwb.big{background:linear-gradient(#c4a2ff,#8b5cf6);border-color:#3e2277;color:#150a2a}
+.aiact .hwb.big:disabled{opacity:.5}
+.aistat{font-size:11.5px;color:#c9b6ff}.aistat.busy::before{content:'';display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;border:2px solid #b48cff;border-right-color:transparent;animation:aispin .8s linear infinite;vertical-align:-1px}
+@keyframes aispin{to{transform:rotate(360deg)}}
+.aikey{display:grid;grid-template-columns:1fr 170px;gap:8px;align-items:end}.aikey .mini{grid-column:1/-1}.aikey input{width:100%}
+.dlcd.sm{padding:4px 8px}.dlcd.sm b{font-size:13px}
+.cchips{display:flex;flex-wrap:wrap;gap:3px}.cchips i{font-style:normal;font-size:10.5px;padding:2px 6px;border-radius:4px;background:#0f161b;border:1px solid #000;color:#ffcf7a}
+.cchips.roles i{color:#9fd0ff}
+.mini.warn{color:#ffb347}.mini.ok{color:#7fe0a0}
+.aiexp{margin:0;font-size:12.5px;color:#e8e8ea;line-height:1.45}
+.aitr{display:flex;flex-direction:column;gap:5px}
+.aitrk{display:grid;grid-template-columns:auto 1fr 170px 28px;gap:8px;align-items:center;background:#1f1f23;border:1px solid #111;border-radius:7px;padding:6px 8px}
+.aitrk.off{opacity:.5}.ainm b{display:block;font-size:12px}.ainm small{display:block;font-size:10.5px;color:#9a9aa2;line-height:1.3}
+.aitrk button{min-height:24px;height:24px;padding:0}
+.dev.aidev{width:470px}.dev.aian{width:290px}.dev.aiplan{width:580px}
+.dev.aidev,.dev.aian,.dev.aiplan{max-width:100%}

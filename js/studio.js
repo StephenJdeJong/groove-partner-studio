@@ -450,6 +450,7 @@ var STUDIO = (function(){
     else if(tab==='inst') el.innerHTML=instHTML();
     else if(tab==='fx') el.innerHTML=fxHTML();
     else if(tab==='gp') el.innerHTML=gpHTML();
+    else if(tab==='ai') el.innerHTML=aiHTML();
     else el.innerHTML=recHTML();
     if(tab==='editor') initEditor();
     if(tab==='rec') refreshInputs();
@@ -1099,7 +1100,7 @@ var STUDIO = (function(){
     var i=t.ins||{}, fxs=[['Channel EQ',!!(i.low||i.mid||i.high)],['Drive',(i.drive||0)>0],['Compressor',(i.comp||0)>0],['Filter',t.fx.cutoff<19900],['Sidechain',!!(t.sc&&t.sc.on)],['LFO',!!(t.lfos&&t.lfos.some(function(l){ return l&&l.on; }))]];
     return '<div class="cs'+(sel.track===t.id?' sel':'')+'" style="--c:'+t.color+'" data-strip="'+t.id+'">'+
       '<span class="lbl">EQ</span><canvas class="eqth" data-eqc="'+t.id+'" data-openfx="'+t.id+'" title="Channel EQ openen"></canvas>'+
-      (t.type==='inst'?'<span class="lbl">MIDI FX</span><button class="slot'+(t.mfx&&((t.mfx.arp&&t.mfx.arp.on)||(t.mfx.chord&&t.mfx.chord.on))?' on':'')+'" data-openinst="'+t.id+'">'+(t.mfx&&t.mfx.arp&&t.mfx.arp.on?'Arpeggiator':t.mfx&&t.mfx.chord&&t.mfx.chord.on?'Chord Trigger':'–')+'</button>':'')+
+      (t.type==='inst'?'<span class="lbl">MIDI FX</span>'+mfxSlots(t):'')+
       '<span class="lbl">'+(t.type==='inst'?'Instrument':t.type==='bus'?'Ingang':'Ingang')+'</span><button class="slot inst" '+(t.type==='inst'?'data-pw="'+t.id+':inst"':'data-openinst="'+t.id+'"')+' title="Instrument-venster openen">'+esc(t.type==='inst'?t.inst.preset:t.type==='bus'?'Track stack':(recPair?'Ingang 3+4':'Ingang 1+2'))+'</button>'+
       '<span class="lbl">Audio-FX</span>'+fxs.map(function(f){ var k={'Channel EQ':'ceq','Drive':'comp','Compressor':'comp','Filter':'filt','Sidechain':'openfx','LFO':'openfx'}[f[0]]; return '<button class="slot'+(f[1]?' on':'')+'" '+(k==='openfx'?'data-openfx="'+t.id+'"':'data-pw="'+t.id+':'+k+'"')+'>'+f[0]+'</button>'; }).join('')+
       (t.plugins||[]).map(function(pl){ return '<button class="slot plug'+(pl.on!==false?' on':'')+'" data-pw="'+t.id+':'+pl.id+'">'+SE.PLUG_NL[pl.type]+'</button>'; }).join('')+'<button class="slot add" data-addplug="'+t.id+'" title="Effect toevoegen">＋ effect</button>'+
@@ -1210,6 +1211,7 @@ var STUDIO = (function(){
       {l:'Transponeer …',f:async function(){ var v=await ask('Transponeer de gekozen regio\u2019s (halve tonen, bijv. 7 of -12)','12'); if(v==null) return; var n=parseInt(v,10)||0, l=selList().filter(function(x){ return x.r.notes; }); if(!l.length) return; pushUndo(); l.forEach(function(x){ x.r.notes.forEach(function(q){ q.n=Math.max(0,Math.min(127,q.n+n)); }); }); changed(false); }},
       {l:'Herhaal 4×',f:function(){ dupSelected(4); }},{l:'Cycle op selectie',k:'Cmd+U',f:cycleToSel},{l:'Bounce selectie naar audio',f:bounceSel},'-',
       {l:'Mastering Assistant …',k:'⇧M',f:function(){ openWin('__master','ma'); }},
+      {l:'✦ AI-producer …',k:'⇧A',f:function(){ tab='ai'; UI.ed=true; renderPane(); applyLayout(); }},
       {l:'Marker op afspeelkop',f:addMarker},{l:'Maak volledig arrangement',f:makeArrangement},{l:'Instant band (Groove Partner)',f:function(){ tab='gp'; UI.ed=true; renderPane(); applyLayout(); }}];
     if(m==='track') return [{l:'Nieuw spoor …',k:'⌥Cmd+N',f:openAddTrack},{l:'Maak track stack van gekozen sporen',k:'⇧Cmd+D',f:makeStack},{l:'Nieuwe bus (aux)',f:function(){ pushUndo(); var b=makeTrack('bus','Bus '+(P.tracks.filter(function(x){ return x.type==='bus'; }).length+1)); P.tracks.push(b); setSel(b.id,null); changed(); toast('Bus gemaakt · kies hem bij een spoor als Uitgang in de Inspector'); }},{l:'Dupliceer spoor',f:function(){ var t=selTrack(); if(t) dupTrack(t); }},{l:'Verwijder spoor',f:async function(){ var t=selTrack(); if(t && await sure('Spoor "'+t.name+'" verwijderen?')){ pushUndo(); P.tracks=P.tracks.filter(function(x){ return x!==t; }); setSel(null,null); changed(); } }},'-',
       {l:'Automatisering tonen/verbergen',k:'A',f:function(){ var t=selTrack(); if(t){ t.showAuto=!t.showAuto; render(true); save(); } }},{l:'Bounce spoor naar audio',f:function(){ var t=selTrack(); if(t&&t.type==='inst') trackMenu(t).find(function(x){ return x.l&&/Bounce/.test(x.l); }).f(); }},'-',
@@ -1389,10 +1391,62 @@ var STUDIO = (function(){
   function drumDev(t){ var p=t.inst.params, k='ip:'+t.id+':';
     return dev('Drumcomputer',sec('Model',HS('inst.params.kit',KIT_L,p.kit||'909'))+sec('Klank',K(k+'tu','Toonhoogte',p,'tune',-12,12,0,st)+K(k+'dc','Uitsterven',p,'decay',0.3,2.5,1,function(v){ return v.toFixed(2)+'×'; }))+
       sec('Pads','<div class="dpads">'+STEP_ROWS.map(function(r){ return '<button data-padplay="'+r[1]+'">'+r[0]+'</button>'; }).join('')+'</div>'),{c:t.color}); }
-  function mfxDevs(t){ t.mfx=t.mfx||{}; var a=t.mfx.arp=t.mfx.arp||{}, c=t.mfx.chord=t.mfx.chord||{}, k='mf:'+t.id+':';
-    return dev('Chord Trigger',HS('mfx.chord.type',CHORD_T.map(function(x){ return [x[0],x[1].replace(' uit toonladder',' ♪')]; }),c.type||'min'),{led:LED('data-mfx="chord:on"',c.on),cls:'narrow',w:230})+
-      dev('Arpeggiator',sec('Richting',HS('mfx.arp.mode',[['up','↑'],['down','↓'],['updown','↕'],['random','?']],a.mode||'up'))+sec('Snelheid',HS('mfx.arp.rate',[[0.125,'1/32'],[0.25,'1/16'],[0.5,'1/8'],[1,'1/4']],a.rate||0.25))+
-        sec('Octaven',HS('mfx.arp.oct',[[1,'1'],[2,'2'],[3,'3']],a.oct||1))+sec('Lengte',K(k+'gate','Gate',a,'gate',0.1,1,0.75,pct1)),{led:LED('data-mfx="arp:on"',a.on)}); }
+  // ---- MIDI FX-keten en Scripter ----
+  var SCRIPTS=[
+    ['Leeg script', "// Scripter werkt zoals in Logic Pro: elke noot komt binnen in HandleMIDI.\n// event.pitch, event.velocity en event.beatPos kun je aanpassen; event.send() stuurt hem door.\n\nfunction HandleMIDI(event) {\n  event.send();\n}\n"],
+    ['Humanize (timing en velocity)', "var PluginParameters = [\n  {name:'Timing (ms)', type:'lin', minValue:0, maxValue:40, numberOfSteps:40, defaultValue:12},\n  {name:'Velocity', type:'lin', minValue:0, maxValue:30, numberOfSteps:30, defaultValue:10}\n];\n\nfunction HandleMIDI(event) {\n  if (event instanceof NoteOn) {\n    event.velocity += Math.round((Math.random()*2-1) * GetParameter('Velocity'));\n    event.sendAfterMilliseconds(Math.random() * GetParameter('Timing (ms)'));\n  } else {\n    event.sendAfterMilliseconds(GetParameter('Timing (ms)'));\n  }\n}\n"],
+    ['Octaaf erbij', "var PluginParameters = [\n  {name:'Richting', type:'menu', valueStrings:['Omhoog','Omlaag','Beide'], defaultValue:0},\n  {name:'Volume octaaf', type:'lin', minValue:10, maxValue:100, numberOfSteps:90, defaultValue:70, unit:'%'}\n];\n\nfunction HandleMIDI(event) {\n  event.send();\n  if (!(event instanceof NoteOn) && !(event instanceof NoteOff)) return;\n  var r = GetParameter('Richting'), shifts = r == 0 ? [12] : r == 1 ? [-12] : [12, -12];\n  shifts.forEach(function(s) {\n    var e = new event.constructor(event);\n    e.pitch += s;\n    if (e instanceof NoteOn && !(e instanceof NoteOff)) e.velocity = Math.max(1, Math.round(e.velocity * GetParameter('Volume octaaf') / 100));\n    e.send();\n  });\n}\n"],
+    ['Strum (gitaar / piano)', "// Hogere noten van een akkoord komen iets later: net een aanslag op een gitaar.\nvar PluginParameters = [\n  {name:'Strum (ms)', type:'lin', minValue:0, maxValue:60, numberOfSteps:60, defaultValue:18},\n  {name:'Richting', type:'menu', valueStrings:['Omhoog','Omlaag'], defaultValue:0}\n];\n\nfunction HandleMIDI(event) {\n  var step = (event.pitch % 24) / 24 * 4;\n  if (GetParameter('Richting') == 1) step = 4 - step;\n  event.sendAfterMilliseconds(step * GetParameter('Strum (ms)'));\n}\n"],
+    ['Accent op de tel', "var PluginParameters = [\n  {name:'Accent', type:'lin', minValue:0, maxValue:40, numberOfSteps:40, defaultValue:20},\n  {name:'Tussentellen zachter', type:'lin', minValue:0, maxValue:40, numberOfSteps:40, defaultValue:12}\n];\n\nfunction HandleMIDI(event) {\n  if (event instanceof NoteOn) {\n    var pos = (event.beatPos - 1) % 1;\n    if (pos < 0.01 || pos > 0.99) event.velocity += GetParameter('Accent');\n    else if (Math.abs(pos - 0.5) > 0.01) event.velocity -= GetParameter('Tussentellen zachter');\n  }\n  event.send();\n}\n"],
+    ['Velocity-golf (per 4 maten)', "var PluginParameters = [\n  {name:'Diepte', type:'lin', minValue:0, maxValue:50, numberOfSteps:50, defaultValue:25},\n  {name:'Lengte (maten)', type:'menu', valueStrings:['1','2','4','8'], defaultValue:2}\n];\n\nfunction HandleMIDI(event) {\n  if (event instanceof NoteOn) {\n    var bars = [1,2,4,8][GetParameter('Lengte (maten)')];\n    var ph = ((event.beatPos - 1) / (bars * 4)) % 1;\n    event.velocity += Math.round(Math.sin(ph * 2 * Math.PI) * GetParameter('Diepte'));\n  }\n  event.send();\n}\n"],
+    ['Kans per noot', "var PluginParameters = [\n  {name:'Kans', type:'lin', minValue:0, maxValue:100, numberOfSteps:100, defaultValue:80, unit:'%'},\n  {name:'Alleen tussentellen', type:'checkbox', defaultValue:1}\n];\nvar dropped = {};\n\nfunction HandleMIDI(event) {\n  if (event instanceof NoteOn) {\n    var onBeat = ((event.beatPos - 1) % 1) < 0.01;\n    if (!(GetParameter('Alleen tussentellen') && onBeat) && Math.random() * 100 > GetParameter('Kans')) { dropped[event.pitch] = true; return; }\n  } else if (dropped[event.pitch]) { delete dropped[event.pitch]; return; }\n  event.send();\n}\n"],
+    ['Echo (MIDI-delay)', "var PluginParameters = [\n  {name:'Herhalingen', type:'lin', minValue:1, maxValue:6, numberOfSteps:5, defaultValue:3},\n  {name:'Tijd', type:'menu', valueStrings:['1/16','1/8','3/16','1/4'], defaultValue:2},\n  {name:'Afname', type:'lin', minValue:5, maxValue:60, numberOfSteps:55, defaultValue:30, unit:'%'}\n];\n\nfunction HandleMIDI(event) {\n  event.send();\n  var t = [0.25, 0.5, 0.75, 1][GetParameter('Tijd')], v = event.velocity;\n  for (var i = 1; i <= GetParameter('Herhalingen'); i++) {\n    var e = new event.constructor(event);\n    if (e instanceof NoteOn && !(e instanceof NoteOff)) { v = v * (1 - GetParameter('Afname') / 100); e.velocity = Math.max(1, Math.round(v)); }\n    e.sendAfterBeats(t * i);\n  }\n}\n"],
+    ['Drum-variatie (hats open/dicht)', "// Wisselt af en toe een gesloten hi-hat (42) voor een open hat (46).\nvar PluginParameters = [{name:'Open hats', type:'lin', minValue:0, maxValue:50, numberOfSteps:50, defaultValue:15, unit:'%'}];\nvar swap = {};\n\nfunction HandleMIDI(event) {\n  if (event.pitch == 42) {\n    if (event instanceof NoteOn) { swap[event.beatPos] = Math.random() * 100 < GetParameter('Open hats'); if (swap[event.beatPos]) event.pitch = 46; }\n    else { var k = Object.keys(swap).pop(); if (swap[k]) event.pitch = 46; delete swap[k]; }\n  }\n  event.send();\n}\n"]];
+  var MFX_UI={transpose:[['semi','Halve tonen',-24,24,0,function(v){ return (v>0?'+':'')+Math.round(v); }],['oct','Octaven',-3,3,0,function(v){ return (v>0?'+':'')+Math.round(v); }]],
+    velocity:[['gain','Versterking',0,2,1,function(v){ return Math.round(v*100)+'%'; }],['off','Verschuiving',-64,64,0,function(v){ return (v>0?'+':'')+Math.round(v); }],['comp','Compressie',0,1,0,function(v){ return Math.round(v*100)+'%'; }],['fix','Vast',0,127,0,function(v){ return v<1?'uit':Math.round(v); }]],
+    random:[['pitch','Toonhoogte',0,1,0,function(v){ return Math.round(v*100)+'%'; }],['range','Bereik',1,24,12,function(v){ return '±'+Math.round(v); }],['time','Timing',0,40,0,function(v){ return Math.round(v)+' ms'; }],['vel','Velocity',0,40,0,function(v){ return '±'+Math.round(v); }]],
+    length:[['mult','Lengte ×',0.1,4,1,function(v){ return v.toFixed(2)+'×'; }],['fixed','Vast',0,4,0,function(v){ return v<0.01?'uit':v.toFixed(2)+' tel'; }]],
+    repeat:[['count','Herhalingen',0,8,2,function(v){ return Math.round(v)+'×'; }],['decay','Afname',0,0.9,0.3,function(v){ return Math.round(v*100)+'%'; }],['tp','Transpose',-12,12,0,function(v){ return (v>0?'+':'')+Math.round(v); }]],
+    chance:[['p','Kans',0,1,0.75,function(v){ return Math.round(v*100)+'%'; }]]};
+  var MFX_TIP={scripter:'Eigen JavaScript, net als Scripter in Logic', transpose:'Alles omhoog of omlaag', scale:'Dwingt noten in de toonladder', velocity:'Harder, zachter of gelijkmatiger', random:'Menselijke variatie in noot, tijd en velocity', length:'Kortere of langere noten', repeat:'Herhaalt elke noot (ratchets, echo)', chance:'Speelt noten met een kans'};
+  function mfxSlots(t){ var m=t.mfx||{}, h=''; (m.list||[]).forEach(function(fx){ h+='<button class="slot mfx'+(fx.on!==false?' on':'')+'" data-openinst="'+t.id+'" title="'+esc(SE.MFX_NL[fx.type])+'">'+esc(SE.MFX_NL[fx.type])+'</button>'; });
+    if(m.chord&&(m.chord.on||m.chord.shown)) h+='<button class="slot mfx'+(m.chord.on?' on':'')+'" data-openinst="'+t.id+'">Chord Trigger</button>';
+    if(m.arp&&(m.arp.on||m.arp.shown)) h+='<button class="slot mfx'+(m.arp.on?' on':'')+'" data-openinst="'+t.id+'">Arpeggiator</button>';
+    return h+'<button class="slot add" data-mfxmenu="'+t.id+'" title="MIDI FX toevoegen: Scripter, Arpeggiator, Transposer …">＋ MIDI FX</button>'; }
+  function findMfx(id){ var f=null; P.tracks.forEach(function(t){ ((t.mfx&&t.mfx.list)||[]).forEach(function(x){ if(x.id===id) f=x; }); }); return f; }
+  function runScript(id){ var fx=findMfx(id), ta=document.querySelector('[data-scrcode="'+id+'"]'); if(!fx) return; if(ta){ pushUndo(); fx.params.code=ta.value; } delete fx._draft;
+    var inf=SE.scrInfo(fx.params.code); changed(false); renderPane(); if(SE.isPlaying()) SE.refresh(); toast(inf.err?'Script heeft een fout · zie het apparaat':'Script actief'); }
+  function mfxList(t){ t.mfx=t.mfx||{}; return t.mfx.list=t.mfx.list||[]; }
+  function addMfx(t,type){ if(!t||t.type!=='inst') return; pushUndo(); t.mfx=t.mfx||{};
+    if(type==='arp'||type==='chord'){ var x=t.mfx[type]=t.mfx[type]||{}; x.on=true; x.shown=true; }
+    else { var fx={id:uid(), type:type, on:true, params:clone(SE.MFX_DEF[type])}; if(type==='scripter') fx.params.code=SCRIPTS[1][1]; mfxList(t).push(fx); }
+    if(selTrack()!==t) setSel(t.id,null); tab='inst'; UI.ed=true; changed(); applyLayout(); toast((type==='arp'?'Arpeggiator':type==='chord'?'Chord Trigger':SE.MFX_NL[type])+' toegevoegd aan '+t.name); }
+  function mfxMenu(tid,x,y){ var t=T(tid); if(!t||t.type!=='inst'){ toast('MIDI FX werken op instrumentsporen.'); return; }
+    openCtx(x,y,['MIDI FX voor '+t.name,{l:'Scripter',k:'JS',f:function(){ addMfx(t,'scripter'); }},{l:'Arpeggiator',f:function(){ addMfx(t,'arp'); }},{l:'Chord Trigger',f:function(){ addMfx(t,'chord'); }},'-']
+      .concat(['transpose','scale','velocity','random','length','repeat','chance'].map(function(k){ return {l:SE.MFX_NL[k], f:function(){ addMfx(t,k); }}; }))); }
+  function scrDev(t,fx){ var pr=fx.params, info=SE.scrInfo(pr.code), kk='ms:'+fx.id+':', vals=pr.vals=pr.vals||{};
+    var ctrls=info.defs.map(function(d,i){ var v=vals[d.name]==null?(d.defaultValue==null?(d.minValue||0):d.defaultValue):vals[d.name];
+      if(d.type==='menu') return '<label class="wsel"><span>'+esc(d.name)+'</span><select data-scp2="'+fx.id+'" data-pn="'+esc(d.name)+'">'+(d.valueStrings||[]).map(function(s,j){ return '<option value="'+j+'"'+(+v===j?' selected':'')+'>'+esc(s)+'</option>'; }).join('')+'</select></label>';
+      if(d.type==='checkbox') return LED('data-scp2="'+fx.id+'" data-pn="'+esc(d.name)+'"',!!+v,esc(d.name));
+      if(d.type==='momentary'||d.type==='text') return '<span class="mini">'+esc(d.name)+'</span>';
+      var mn=d.minValue==null?0:d.minValue, mx=d.maxValue==null?1:d.maxValue, st=d.numberOfSteps, unit=d.unit||'';
+      return K(kk+i,d.name,{get v(){ return vals[d.name]==null?(d.defaultValue==null?mn:d.defaultValue):vals[d.name]; }, set v(x){ vals[d.name]=st?Math.round((x-mn)/(mx-mn)*st)/st*(mx-mn)+mn:x; }},'v',mn,mx,d.defaultValue==null?mn:d.defaultValue,function(x){ var r=Math.abs(mx-mn)>=10||st?Math.round(x):x.toFixed(2); return r+(unit?' '+unit:''); }); }).join('');
+    return '<div class="scr"><div class="scrbar"><select data-scrpreset="'+fx.id+'"><option value="">Kies een voorbeeldscript …</option>'+SCRIPTS.map(function(s,i){ return '<option value="'+i+'">'+esc(s[0])+'</option>'; }).join('')+'</select><button class="hwb" data-scrrun="'+fx.id+'" title="Script toepassen (Cmd/Ctrl+Enter)">▶ Voer script uit</button></div>'+
+      '<textarea class="scred" data-scrcode="'+fx.id+'" spellcheck="false" autocomplete="off">'+esc(fx._draft!=null?fx._draft:pr.code)+'</textarea>'+
+      '<div class="scrst '+(info.err?'bad':'ok')+'">'+(info.err?'⚠ '+esc(info.err):'✓ Script actief'+(info.defs.length?' · '+info.defs.length+' parameters':''))+'</div>'+
+      (info.log.length?'<pre class="scrlog">'+esc(info.log.slice(-6).join('\n'))+'</pre>':'')+'</div>'+(ctrls?'<div class="srw scrp">'+ctrls+'</div>':''); }
+  function mfxDev(t,fx,i){ var kk='mx:'+fx.id+':', body;
+    if(fx.type==='scripter') body=scrDev(t,fx);
+    else if(fx.type==='scale') body='<span class="mini">Toonladder: '+NAMES[P.key]+' '+esc(SCALES[P.scale].label)+' (uit de bovenbalk)</span>'+HS('mfxl.'+fx.id+'.mode',[['near','Dichtstbij'],['up','Omhoog'],['down','Omlaag']],fx.params.mode||'near');
+    else body='<div class="srw">'+MFX_UI[fx.type].map(function(q){ return K(kk+q[0],q[1],fx.params,q[0],q[2],q[3],q[4],q[5]); }).join('')+'</div>'+(fx.type==='repeat'?HS('mfxl.'+fx.id+'.rate',[[0.125,'1/32'],[0.25,'1/16'],[0.5,'1/8'],[1,'1/4']],fx.params.rate):'');
+    return dev(SE.MFX_NL[fx.type],body,{led:'<button class="pow'+(fx.on!==false?' on':'')+'" data-mfxpow="'+fx.id+'" title="Aan/uit">⏻</button>',sub:(i+1)+'',right:(i>0?'<button data-mfxmv="'+fx.id+':-1" title="Eerder in de keten">◀</button>':'')+'<button data-mfxmv="'+fx.id+':1" title="Later in de keten">▶</button><button data-mfxrm="'+fx.id+'" title="Verwijder">✕</button>',cls:'mfxd'+(fx.type==='scripter'?' scrd':''),w:fx.type==='scripter'?560:undefined}); }
+  function mfxDevs(t){ t.mfx=t.mfx||{}; var a=t.mfx.arp=t.mfx.arp||{}, c=t.mfx.chord=t.mfx.chord||{}, k='mf:'+t.id+':', list=mfxList(t), h='';
+    list.forEach(function(fx,i){ h+=mfxDev(t,fx,i); });
+    if(c.on||c.shown) h+=dev('Chord Trigger',HS('mfx.chord.type',CHORD_T.map(function(x){ return [x[0],x[1].replace(' uit toonladder',' ♪')]; }),c.type||'min'),{led:LED('data-mfx="chord:on"',c.on),right:'<button data-mfxoff="chord" title="Verwijder">✕</button>',cls:'narrow mfxd',w:230});
+    if(a.on||a.shown) h+=dev('Arpeggiator',sec('Richting',HS('mfx.arp.mode',[['up','↑'],['down','↓'],['updown','↕'],['random','?']],a.mode||'up'))+sec('Snelheid',HS('mfx.arp.rate',[[0.125,'1/32'],[0.25,'1/16'],[0.5,'1/8'],[1,'1/4']],a.rate||0.25))+
+        sec('Octaven',HS('mfx.arp.oct',[[1,'1'],[2,'2'],[3,'3']],a.oct||1))+sec('Lengte',K(k+'gate','Gate',a,'gate',0.1,1,0.75,pct1)),{led:LED('data-mfx="arp:on"',a.on),right:'<button data-mfxoff="arp" title="Verwijder">✕</button>',cls:'mfxd'});
+    h+=dev('＋ MIDI FX','<div class="addgrid">'+[['scripter','Scripter'],['arp','Arpeggiator'],['chord','Chord Trigger']].concat(['transpose','scale','velocity','random','length','repeat','chance'].map(function(x){ return [x,SE.MFX_NL[x]]; })).map(function(x){ return '<button data-addmfx="'+x[0]+'" title="'+esc(MFX_TIP[x[0]]||(x[0]==='arp'?'Speelt vastgehouden noten na elkaar':'Eén toets wordt een akkoord'))+'">'+x[1]+'</button>'; }).join('')+'</div>',{cls:'add narrow mfxd',w:190});
+    return h; }
   function trackBar(t){ return '<div class="tbar"><input data-tname value="'+esc(t.name)+'" aria-label="Spoornaam"><span class="swatches">'+COLORS.map(function(c){ return '<button data-col="'+c+'" style="background:'+c+'" class="'+(t.color===c?'on':'')+'" aria-label="Kleur"></button>'; }).join('')+'</span>'+
     '<button data-mv="-1" title="Omhoog">↑</button><button data-mv="1" title="Omlaag">↓</button><button data-dup="1">Dupliceer</button><button data-del="1">Verwijder</button></div>'; }
   function instHTML(){
@@ -1406,7 +1460,7 @@ var STUDIO = (function(){
     else if(kind==='drums') rack+=drumDev(t);
     else if(kind==='keys') rack+=keysDev(t);
     else rack+=synthDev(t);
-    if(!isDrum(kind)) rack+=mfxDevs(t);
+    rack+=mfxDevs(t);
     rack+=dev('MIDI-uit',LED('data-mo',t.midiOut.on,'Naar hardware')+'<label class="lcdin">Kanaal<input type="number" min="1" max="16" value="'+t.midiOut.ch+'" data-moch></label><span class="mini">'+(midiOut?esc(midiOut.name):'Verbind MIDI in Opnemen & MIDI')+'</span>',{cls:'narrow',w:170});
     return h+rack+'</div>'+(isDrum(kind)?'':dev('Speel','<span class="mini">Klik of gebruik je Nord · toetsenbord-piano met A–K</span>'+keyboardHTML(),{cls:'kdev'}));
   }
@@ -1460,6 +1514,145 @@ var STUDIO = (function(){
         LED('id="sClkCk"',P.midiClock,'Stuur MIDI-klok (sync)')+'<div class="srw">'+K('rc:clk','Klok-vertraging',P,'clockOffset',-100,200,0,function(v){ return Math.round(v)+' ms'; })+'</div>',{c:'#5aa0ff',w:240,cls:'narrow'})+
       dev('Tips','<span class="mini">• RD-8 op ingang 1, Nord op 3 + 4 van je UMC404HD.<br>• Gebruik een koptelefoon tijdens opnemen.<br>• RD-8 laten meelopen: sync-bron op MIDI, dan SYNC aan.<br>• MIDI werkt in Chrome. Zonder keyboard: de toetsenbord-piano (⌨).</span>',{cls:'narrow',w:260})+'</div>'; }
 
+  // =================== ✦ AI-producer: analyseert je sporen en voegt bijpassende sporen toe ===================
+  var AI={prompt:'', plan:null, an:null, busy:false, msg:'', seed:0, mode:(function(){ try{ return localStorage.getItem('gp-ai-mode')||'local'; }catch(e){ return 'local'; } })(), model:(function(){ try{ return localStorage.getItem('gp-ai-model')||'claude-sonnet-5-6'; }catch(e){ return 'claude-sonnet-5-6'; } })()};
+  var AIC={};
+  var ROLE_CATS={drums:['drums'], perc:['perc','drums'], bass:['bass'], stabs:['keys','ep','organ','stabs','guitar'], pad:['pads','strings','voice'], arp:['plucks','mallets','world'], lead:['leads','brass','ep']};
+  var AI_CHIPS=['Voeg een warme baslijn en een pad toe die bij mijn akkoorden passen','Maak er een volledig deep house-nummer van met Rhodes en percussie','Donkere hypnotische techno: 303-bas en een arp, zonder lead','Rustige jazzy house met orgel en strijkers, zonder drums','Alleen drums en percussie erbij, energiek'];
+  var AI_STYLE_RX=[[/ben\s*b[oö]hmer|melodi[a-z]* house|progressive melodic/,'melodic'],[/melodi[a-z]* techno|afterlife|tale of us/,'meltechno'],[/paramida|kerri chandler|larry heard|mr\.? fingers|deep[ -]?house|\bdeep\b/,'deep'],[/moodymann|jazz/,'jazzy'],[/chicago|frankie knuckles|\bjack/,'chicago'],[/acid[ -]?techno/,'acidtechno'],[/acid/,'acidhouse'],[/progressive|\bprog\b/,'prog'],[/lo-?fi/,'lofi'],[/dvs1|hypno/,'hypno'],[/detroit|underground resistance|carl craig/,'detroit'],[/basic channel|dub/,'dub'],[/minimal|richie hawtin|ricardo villalobos/,'minimal'],[/hardgroove|jeff mills|ben sims/,'hard'],[/industri/,'industrial'],[/ambient[ -]?techno|aphex/,'ambtechno'],[/ambient|beatloos|zonder beat/,'ambient'],[/electro\b|drexciya/,'electro'],[/\btechno\b/,'detroit'],[/\bhouse\b/,'deep']];
+  var AI_ROLE_RX={drums:/drum|beat|\bkick|909|808|rd-?8|hihat|hi-hat/, perc:/perc|conga|shaker|bongo|latin|clave|tamboerijn/, bass:/\bbas\b|bass|baslijn|bassline|\bsub\b|303|reese/, stabs:/stab|akkoord|chord|piano|keys|rhodes|orgel|organ|wurli|clav|gitaar|guitar/, pad:/\bpad|strings|strijk|koor|choir|sfeer|atmos|texture|textuur|drone/, arp:/\barp|pluck|sequen|marimba|bellen|bell|mallet/, lead:/lead|melodie|melody|hook|fluit|flute|sax|trompet|trumpet|solo/};
+  var AI_STOP=/^(met|een|de|het|en|voor|van|maak|maken|track|tracks|sound|sounds|spoor|sporen|die|dat|wat|ook|nog|iets|beetje|zoals|erbij|toevoegen|voeg|toe|mag|moet|kan|graag|house|techno|deep|nummer|muziek|mijn|bij|passen|past|passende|bijpassende|alleen|heel|hele|volledig|compleet|rustig|rustige|donker|donkere|warm|warme|zonder|geen|with|and|the|more|some|add|make|energiek|stevig|lekker|goed|mooi|mooie|nieuwe|nieuw|echt|meer|minder|veel|wil|willen|ik|er|als|in|op|aan|uit|naar|tot|wordt|worden|zijn|is|mineur|majeur|minor|major|klein|groot|bpm|maten|hypnotische|hypnotisch|melodische|melodisch|jazzy|acid|dub|minimal|ambient|detroit|chicago|lofi|electro|stijl|vibe|sfeer)$/;
+  var AI_GEN=/^(bas|bass|baslijn|pad|pads|lead|leads|arp|drum|drums|beat|keys|stab|stabs|pluck|synth|klank|geluid)$/;
+  function aiParse(txt){ var t=(txt||'').toLowerCase(), r={style:null, roles:[], exclude:[], sounds:{}, energy:null, full:false, bars:null, bpm:null, key:null, scale:null, mood:null};
+    for(var i=0;i<AI_STYLE_RX.length;i++) if(AI_STYLE_RX[i][0].test(t)){ r.style=AI_STYLE_RX[i][1]; break; }
+    var neg=[]; t.replace(/\b(zonder|geen|no|without|niet)\s+((?:\w|[-'])+(?:\s+(?:en|of|\/)?\s*(?:\w|-)+){0,3})/g,function(m,a,b){ neg.push(b); return m; });
+    Object.keys(AI_ROLE_RX).forEach(function(role){ var rx=AI_ROLE_RX[role]; if(neg.some(function(n){ return rx.test(n); })) r.exclude.push(role); else if(rx.test(t)) r.roles.push(role); });
+    var words=t.replace(/[^a-z0-9à-ÿ# ]/g,' ').split(/\s+/).filter(function(w){ return w.length>=3 && !AI_STOP.test(w) && !neg.some(function(n){ return n.indexOf(w)>=0; }); });
+    SE.CATS.forEach(function(c){ if(c.id==='samplers'||c.id==='user') return; var best=null, bs=0;
+      c.items.forEach(function(x){ var nm=x[1].toLowerCase(), sc=0; var tk=nm.split(/[^a-z0-9à-ÿ]+/); words.forEach(function(w){ if(tk.some(function(q){ return q===w || (w.length>=4&&q.indexOf(w)===0) || (q.length>=4&&w.indexOf(q)===0); })) sc+=AI_GEN.test(w)?1:3; }); if(sc>bs){ bs=sc; best=x; } });
+      var cs=0; var ct=(c.label+' '+(CAT_TXT[c.id]||'')).toLowerCase().split(/[^a-z0-9à-ÿ]+/); words.forEach(function(w){ if(ct.some(function(q){ return q===w || (w.length>=4&&q.indexOf(w)===0); })) cs++; });
+      if(bs||cs){ var role=CAT_ROLE[c.id]; if(role==='drums'&&c.id==='perc') role='perc'; if(r.exclude.indexOf(role)>=0) return; var pick=best||c.items[0], sc2=bs*2+cs;
+        if(!r.sounds[role]||r.sounds[role].s<sc2) r.sounds[role]={kind:pick[0], preset:pick[1], s:sc2}; if(r.roles.indexOf(role)<0) r.roles.push(role); } });
+    if(/rustig|chill|zacht|relax|mellow|dromerig|laid.?back|ingetogen|kalm/.test(t)) r.energy=2; if(/energiek|stevig|\bhard\b|club|peak|knal|banger|pompend|krachtig|opzwepend/.test(t)) r.energy=5;
+    if(/donker|dark|duister|myster|grimmig|somber/.test(t)) r.mood='dark'; if(/vrolijk|happy|zonnig|uplifting|blij|euforisch|feel.?good/.test(t)) r.mood='happy';
+    if(/volledig|compleet|hele? (nummer|track|song)|heel nummer|full track|arrangement|intro|opbouw|break|drop|outro|uitgewerkt/.test(t)) r.full=true;
+    var mb=/(\d+)\s*(maten|bars|maat)/.exec(t); if(mb) r.bars=Math.max(1,Math.min(256,+mb[1]));
+    var mp=/(\d{2,3})\s*bpm/.exec(t); if(mp) r.bpm=Math.max(60,Math.min(200,+mp[1]));
+    var mk=/\b(in\s+)?([a-g])(#|b|is|es)?[\s-]*(mineur|minor|klein|majeur|major|groot|\bm\b|kl\.?)/.exec(t);
+    if(mk && (mk[1]||/mineur|minor|majeur|major/.test(mk[4]))){ var pc=({c:0,d:2,e:4,f:5,g:7,a:9,b:11})[mk[2]]; if(mk[3]==='#'||mk[3]==='is') pc++; if(mk[3]==='b'||mk[3]==='es') pc--; r.key=(pc+12)%12; r.scale=/ma|gr/.test(mk[4])?'major':'minor'; }
+    return r; }
+  var KK_MA=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88], KK_MI=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+  function corr(a,b){ var ma=0,mb=0,n=12,i; for(i=0;i<n;i++){ ma+=a[i]; mb+=b[i]; } ma/=n; mb/=n; var s=0,sa=0,sb=0; for(i=0;i<n;i++){ s+=(a[i]-ma)*(b[i]-mb); sa+=(a[i]-ma)*(a[i]-ma); sb+=(b[i]-mb)*(b[i]-mb); } return s/Math.sqrt(sa*sb||1); }
+  function expandNotes(r,maxB){ var out=[], L=r.loopLen||r.len; if(!r.notes||!L) return out; for(var k=0;k*L<r.len && k<64;k++) r.notes.forEach(function(n){ var b=r.start+k*L+n.t; if(n.t<L && b<r.start+r.len && b<maxB) out.push({b:b,d:n.d,n:n.n+(r.tp||0),v:n.v}); }); return out; }
+  function midiHarmony(){ var end=Math.min(songEnd(),256), notes=[]; P.tracks.forEach(function(t){ if(t.type!=='inst'||isDrum(t.inst.kind)||t.mute) return; t.regions.forEach(function(r){ if(!r.muted) notes=notes.concat(expandNotes(r,end)); }); });
+    if(notes.length<6) return null; var h=new Array(12).fill(0); notes.forEach(function(n){ h[n.n%12]+=n.d*(n.v/100); });
+    var best=null; for(var k=0;k<12;k++){ var rot=function(p){ return p.map(function(_,i){ return p[(i-k+12)%12]; }); }, cm=corr(h,rot(KK_MA)), cn=corr(h,rot(KK_MI)); if(!best||cm>best.s) best={key:k,scale:'major',s:cm}; if(cn>best.s) best={key:k,scale:'minor',s:cn}; }
+    var bars=Math.ceil(end/4), ch={}, TPL=[['',[0,4,7]],['m',[0,3,7]],['7',[0,4,7,10]],['m7',[0,3,7,10]],['maj7',[0,4,7,11]]];
+    for(var b=0;b<bars;b++){ var v=new Array(12).fill(0), any=0; notes.forEach(function(n){ var o=Math.min(n.b+n.d,(b+1)*4)-Math.max(n.b,b*4); if(o>0){ v[n.n%12]+=o*(n.n<52?1.6:1); any++; } }); if(any<2) continue;
+      var bs=-1,bc=null; for(var r0=0;r0<12;r0++) TPL.forEach(function(tp){ var sc=tp[1].reduce(function(a,x){ return a+v[(r0+x)%12]; },0)/Math.sqrt(tp[1].length)-0.35*v.reduce(function(a,x,i){ return a+(tp[1].some(function(q){ return (r0+q)%12===i; })?0:x); },0); if(sc>bs){ bs=sc; bc={root:r0,q:tp[0],name:NAMES[r0]+tp[0]}; } });
+      if(bc) ch[b]=bc; }
+    return {key:best.key, scale:best.scale, conf:best.s, chords:ch, n:notes.length}; }
+  async function aiAudio(){ var list=[]; P.tracks.forEach(function(t){ if(t.type!=='audio'||t.mute) return; var r=t.regions.find(function(x){ return !x.muted && BUF[x.bufId]; }); if(r) list.push({t:t,r:r}); });
+    if(!list.length) return null; var key=list.map(function(x){ return x.r.bufId; }).join('|'); if(AIC[key]) return AIC[key];
+    var objs=list.slice(0,4).map(function(x){ return {buffer:BUF[x.r.bufId], name:x.t.name, role:/drum|rd-?8|beat|kick/i.test(x.t.name)?'drums':'auto'}; });
+    AI.msg='Luistert naar je audio …'; paintAi(); var A=await DSP.analyze(objs,function(m){ AI.msg=m; paintAi(); });
+    var roles={}; objs.forEach(function(o,i){ var u=o.use==='synth'?'stabs':o.use; roles[list[i].t.id]=u; });
+    var ch={}; for(var i=0;i<list.length;i++){ if(objs[i]&&objs[i].use==='drums') continue; var r=list[i].r, b=BUF[r.bufId], sps=srcSpb(r), bars=Math.max(1,Math.min(64,Math.floor(r.len/4+0.01)));
+      try{ var res=await DSP.chordTrack(b,r.offset||0,4*sps,bars,A.key,A.scale), sb=Math.floor(r.start/4); res.chords.forEach(function(c,k){ if(c && ch[sb+k]==null) ch[sb+k]={root:c.root,q:c.q,name:NAMES[c.root]+c.q}; }); }catch(e){} }
+    var rec=null; try{ rec=REC.recommend(A); }catch(e){}
+    return AIC[key]={A:A, roles:roles, chords:ch, style:rec&&rec.style, recs:rec&&rec.recs}; }
+  async function aiAnalyze(){ var an={bpm:P.bpm, key:P.key, scale:P.scale, keySrc:'project', roles:{}, chords:{}, chordSrc:null, energy:3, style:P.gpStyle||null, styleSrc:P.gpStyle?'project':null, bars:Math.max(8,Math.ceil(songEnd()/4)), start:0, tracks:[]};
+    var au=await aiAudio(), mh=midiHarmony();
+    P.tracks.forEach(function(t){ if(t.type==='bus') return; var role=t.type==='audio'?(au&&au.roles[t.id])||(/drum|rd-?8|beat|kick/i.test(t.name)?'drums':'stabs'):roleOf(t); if(t.type==='inst'&&t.regions.some(function(r){ return r.player; })) role=t.regions.find(function(r){ return r.player; }).player.role;
+      if(!t.regions.length) return; (an.roles[role]=an.roles[role]||[]).push(t.name); an.tracks.push({name:t.name, role:role, type:t.type, sound:t.type==='inst'?t.inst.preset:'audio'}); });
+    if(Object.keys(chordMap()).length){ an.chordSrc='akkoordspoor'; an.chords=clone(chordMap()); }
+    else if(au&&Object.keys(au.chords).length){ an.chordSrc='Chord ID uit je audio'; an.chords=au.chords; }
+    else if(mh&&Object.keys(mh.chords).length){ an.chordSrc='herkend in je MIDI'; an.chords=mh.chords; }
+    if(au){ an.key=au.A.key; an.scale=au.A.scale; an.keySrc='audio'; an.energy=au.A.energy; an.audioBpm=au.A.bpm; if(!an.style&&au.style){ an.style=au.style; an.styleSrc='audio-analyse'; } }
+    else if(mh&&mh.conf>0.55){ an.key=mh.key; an.scale=mh.scale; an.keySrc='MIDI'; }
+    var vel=[],cnt=0; P.tracks.forEach(function(t){ if(t.type==='inst') t.regions.forEach(function(r){ (r.notes||[]).forEach(function(n){ vel.push(n.v); }); cnt+=(r.notes||[]).length/Math.max(1,(r.loopLen||r.len)/4); }); });
+    if(!au&&vel.length){ var mv=vel.reduce(function(a,b){ return a+b; },0)/vel.length; an.energy=Math.max(1,Math.min(5,Math.round(1+(mv-60)/15+Math.min(1.5,cnt/40)))); }
+    var st=Infinity; P.tracks.forEach(function(t){ t.regions.forEach(function(r){ st=Math.min(st,r.start); }); }); an.start=isFinite(st)?Math.floor(st/4)*4:0;
+    return an; }
+  function aiPickSound(role,style,seed,req){ if(req&&req.sounds&&req.sounds[role]) return [req.sounds[role].kind, req.sounds[role].preset];
+    var base=role==='perc'?['drums','Percussie hoog']:instFor(role,style); if(!seed) return base; var pool=[]; (ROLE_CATS[role]||[]).forEach(function(cid){ var c=SE.CATS.find(function(x){ return x.id===cid; }); if(c) c.items.forEach(function(x){ if(x[0]!=='sampler'&&x[0]!=='drumrack') pool.push(x); }); });
+    if(role==='drums') pool=pool.filter(function(x){ return x[0]==='drums'; }); return pool.length?pool[(seed*7+role.length*3)%pool.length]:base; }
+  function aiPlanLocal(an,req){ var style=req.style||an.style||'deep', E=req.energy||an.energy||3, parts=STYLES[style].parts, have=an.roles;
+    var order=style==='ambient'?['pad','arp','bass','stabs','lead']:['drums','bass','stabs','pad','perc','arp','lead'];
+    var want=req.roles.length?req.roles.slice():order.filter(function(r){ return parts[r] && !have[r]; }).slice(0,E>=4?5:E<=2?3:4);
+    if(!req.roles.length && req.full) want=order.filter(function(r){ return parts[r] && !have[r]; });
+    want=want.filter(function(r){ return req.exclude.indexOf(r)<0; }); if(!want.length && !req.roles.length) want=order.filter(function(r){ return parts[r] && req.exclude.indexOf(r)<0; }).slice(0,2);
+    var tracks=want.map(function(role){ var snd=aiPickSound(role,style,AI.seed,req), cx=Math.max(0.1,Math.min(0.9,0.3+E*0.08+(role==='perc'||role==='arp'?0.1:0))), en=Math.max(0.15,Math.min(0.95,0.25+E*0.13));
+      return {on:true, role:role, kind:snd[0], preset:snd[1], name:(PL_ROLE[role]||REC.ROLE_NL[role])+' · AI', cx:cx, en:en, why:aiWhy(role,an,have)}; });
+    var chordsNeed=!Object.keys(an.chords).length, key=req.key!=null?req.key:an.key, scale=req.scale||(an.keySrc==='project'&&req.mood==='dark'?'minor':an.keySrc==='project'&&req.mood==='happy'?'major':an.scale);
+    return {engine:'Lokaal', style:style, energy:E, key:key, scale:scale, bpm:req.bpm, full:req.full, bars:req.bars||(req.full?null:an.bars), start:an.start, chords:chordsNeed?null:an.chords, chordSrc:chordsNeed?'Groove Partner-progressie van '+STYLES[style].label:an.chordSrc, tracks:tracks,
+      explain:'Stijl '+STYLES[style].label+(req.style?' (uit je wens)':an.styleSrc?' ('+an.styleSrc+')':'')+' · energie '+E+'/5 · '+(tracks.length?tracks.length+' nieuwe sporen die '+(chordsNeed?'de stijl-progressie':'je akkoorden')+' volgen':'geen nieuwe sporen nodig')+(req.full?' · volledig arrangement met intro, opbouw, break en drop':'')}; }
+  function aiWhy(role,an,have){ var c=Object.keys(an.chords).length; return {drums:'Je project heeft nog geen drums; de groove is de basis van de track.',perc:'Percussie maakt de groove levendiger naast de drums.',bass:c?'De bassist speelt de grondtonen van je akkoorden.':'Een baslijn geeft de track fundament.',stabs:'Akkoord-stabs of keys vullen het middengebied met je harmonie.',pad:'Een pad lijmt alles aan elkaar en geeft ruimte.',arp:'Een arp of pluck geeft beweging in het hoog.',lead:'Een melodie geeft de track een hook.'}[role]+(have[role]?' (Je hebt al: '+have[role].join(', ')+'.)':''); }
+  function aiSummary(an){ var ch=[], bars=Math.min(16,an.bars); for(var b=0;b<bars;b++){ var c=an.chords[b]; ch.push(c?c.name:'-'); }
+    return 'Project: '+an.bpm+' BPM'+(an.audioBpm&&Math.abs(an.audioBpm-an.bpm)>0.5?' (audio-analyse: '+an.audioBpm+' BPM)':'')+', toonsoort '+NAMES[an.key]+' '+an.scale+' (bron: '+an.keySrc+'), lengte '+an.bars+' maten, energie '+an.energy+'/5, stijl '+(an.style||'onbekend')+'.\nAkkoorden per maat ('+(an.chordSrc||'geen')+'): '+ch.join(' ')+'\nBestaande sporen:\n'+(an.tracks.map(function(t){ return '- '+t.name+': rol '+t.role+', '+t.type+', klank '+t.sound; }).join('\n')||'- (leeg project)'); }
+  function parseChordName(s){ var m=/^\s*([A-G])([#b]?)(maj9|maj7|m9|m7|sus4|dim|m|7|9)?\s*$/.exec(s||''); if(!m) return null; var pc=({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0); pc=(pc+12)%12; var q=m[3]||''; if(q==='9') q='7'; return {root:pc, q:q, name:NAMES[pc]+q}; }
+  function findPreset(name){ var f=null; SE.CATS.forEach(function(c){ c.items.forEach(function(x){ if(!f && x[1].toLowerCase()===String(name||'').toLowerCase()) f=x; }); }); return f; }
+  async function aiPlanClaude(an,req){ var key=''; try{ key=localStorage.getItem('gp-claude-key')||''; }catch(e){} if(!key) throw new Error('Vul eerst je Anthropic API-sleutel in (of kies Lokaal).');
+    var snd=SE.CATS.filter(function(c){ return c.id!=='samplers'; }).map(function(c){ return c.label+' (rol '+(CAT_ROLE[c.id]||'stabs')+'): '+c.items.filter(function(x){ return x[0]!=='sampler'&&x[0]!=='drumrack'; }).map(function(x){ return x[1]; }).join(' | '); }).join('\n');
+    var sys='Je bent een ervaren house- en techno-producer die een muzikant helpt in zijn browser-DAW "Groove Partner Studio". Je krijgt een analyse van zijn project en zijn wens. Bedenk welke sporen erbij moeten. Antwoord ALLEEN met één JSON-object, zonder uitleg eromheen, met dit schema:\n'+
+      '{"style": stijl-id, "energy": 1-5, "key": "A"|"C#"|..., "scale": "minor"|"major"|"dorian"|"phrygian", "full": true|false (volledig arrangement met intro/opbouw/groove/break/drop/outro), "bars": aantal maten als full false, "chords": null of array van akkoordnamen per maat zoals ["Am7","Fmaj7","Cmaj7","G7"] (alleen als het project nog geen akkoorden heeft of de wens erom vraagt; gebruik qualities m, 7, m7, maj7, m9, maj9, sus4, dim), "tracks": [{"role": rol, "preset": exacte klanknaam uit de lijst, "name": korte spoornaam, "complexity": 0-1, "energy": 0-1, "why": één zin in het Nederlands}], "explain": 1-2 zinnen in het Nederlands}\n'+
+      'Rollen: drums, perc, bass, stabs, pad, arp, lead. Elke rol wordt gespeeld door een Session Player die de akkoorden per maat volgt. Voeg geen rol toe die al goed gevuld is, tenzij de wens erom vraagt. Respecteer "zonder X".\nStijlen: '+STYLE_KEYS.map(function(k){ return k+' = '+STYLES[k].label; }).join('; ')+'\nKlanken per categorie:\n'+snd;
+    var res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST', headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:AI.model, max_tokens:2000, system:sys, messages:[{role:'user', content:aiSummary(an)+'\n\nWens van de muzikant: '+(req.raw||'Voeg passende sporen toe.')}]})});
+    if(!res.ok){ var et=''; try{ var ej=await res.json(); et=ej.error&&ej.error.message; }catch(e){} throw new Error('Claude antwoordde met '+res.status+(et?': '+et:'')); }
+    var j=await res.json(), txt=(j.content||[]).map(function(c){ return c.text||''; }).join(''), a=txt.indexOf('{'), b=txt.lastIndexOf('}'); if(a<0) throw new Error('Claude gaf geen plan terug.');
+    var o=JSON.parse(txt.slice(a,b+1)), style=STYLES[o.style]?o.style:(req.style||an.style||'deep'), E=Math.max(1,Math.min(5,Math.round(+o.energy||3)));
+    var tracks=(o.tracks||[]).filter(function(t){ return REC.ROLES.indexOf(t.role)>=0; }).slice(0,8).map(function(t){ var f=findPreset(t.preset)||instFor(t.role,style); return {on:true, role:t.role, kind:f[0], preset:f[1], name:String(t.name||PL_ROLE[t.role]).slice(0,40), cx:Math.max(0,Math.min(1,+t.complexity||0.5)), en:Math.max(0,Math.min(1,+t.energy||0.5)), why:String(t.why||'').slice(0,200)}; });
+    var kp=parseChordName(o.key), sc=SCALES[o.scale]?o.scale:an.scale, chords=null;
+    if(Array.isArray(o.chords)&&o.chords.length){ chords={}; var L=o.chords.map(parseChordName).filter(Boolean), tot=o.full?128:Math.max(L.length,+o.bars||an.bars); if(L.length) for(var i=0;i<tot;i++) chords[Math.floor(an.start/4)+i]=L[i%L.length]; }
+    var useC=chords||(Object.keys(an.chords).length?an.chords:null);
+    return {engine:'Claude ('+AI.model+')', style:style, energy:E, key:kp?kp.root:an.key, scale:sc, full:!!o.full, bars:o.full?null:Math.max(1,Math.min(256,+o.bars||an.bars)), start:an.start, chords:useC, chordSrc:chords?'voorgesteld door Claude':useC?an.chordSrc:'Groove Partner-progressie van '+STYLES[style].label, tracks:tracks, explain:String(o.explain||'').slice(0,400), chordsNew:!!chords}; }
+  async function aiMakePlan(again){ if(AI.busy) return; var ta=document.querySelector('[data-aiprompt]'); if(ta) AI.prompt=ta.value; AI.busy=true; AI.msg='Analyseert je project …'; if(again) AI.seed++; paintAi();
+    try{ var an=await aiAnalyze(); AI.an=an; var req=aiParse(AI.prompt); req.raw=AI.prompt; AI.msg=AI.mode==='claude'?'Claude denkt mee …':'Plan maken …'; paintAi();
+      AI.plan=AI.mode==='claude'?await aiPlanClaude(an,req):aiPlanLocal(an,req); AI.msg=''; }
+    catch(e){ AI.msg='⚠ '+(e.message||e); if(AI.mode==='claude'&&AI.an){ AI.plan=aiPlanLocal(AI.an,Object.assign(aiParse(AI.prompt),{raw:AI.prompt})); AI.plan.explain='Claude lukte niet, dit is het lokale plan. '+AI.plan.explain; } }
+    AI.busy=false; if(tab==='ai') renderPane(); }
+  var AI_SECS=[['Intro',16,-0.3,-0.15],['Opbouw',16,-0.1,0],['Groove',32,0,0],['Break',16,-0.35,0.1],['Drop',32,0.25,0.15],['Groove 2',16,0.05,0.05],['Outro',16,-0.3,-0.2]];
+  var AI_ACT={drums:['Intro','Opbouw','Groove','Drop','Groove 2','Outro'], perc:['Opbouw','Groove','Drop','Groove 2'], bass:['Opbouw','Groove','Drop','Groove 2'], stabs:['Groove','Drop','Groove 2'], arp:['Groove','Break','Drop'], pad:['Intro','Break','Drop','Outro'], lead:['Break','Drop']};
+  function aiApply(){ var pl=AI.plan; if(!pl) return; var on=pl.tracks.filter(function(t){ return t.on; }); if(!on.length && !pl.chords){ toast('Zet minstens één spoor aan in het plan.'); return; }
+    pushUndo(); stop(); P.gpStyle=pl.style; if(pl.key!=null) P.key=pl.key; if(pl.scale) P.scale=pl.scale; if(pl.bpm) P.bpm=pl.bpm;
+    var sb=Math.floor((pl.start||0)/4), total=pl.full?AI_SECS.reduce(function(a,s){ return a+s[1]; },0):(pl.bars||8);
+    if(pl.chords && (pl.chordsNew || !Object.keys(chordMap()).length)) P.ctr=clone(pl.chords);
+    if(!Object.keys(chordMap()).length){ var o=Object.assign(gpDefaults('stabs'),{style:pl.style,key:P.key,scale:P.scale,bars:8}), p=REC.buildPart(o), m=chordMap();
+      for(var b=0;b<total;b++){ var c=p.chords[b%p.chords.length], nm=c.name.replace(NAMES[c.root],''), q=/^m7|^m9/.test(nm)?'m7':/^m/.test(nm)?'m':/maj/.test(nm)?'maj7':/7|9/.test(nm)?'7':''; m[sb+b]={root:c.root,q:q,name:NAMES[c.root]+q}; } }
+    var first=null, var0=AI.seed+1;
+    on.forEach(function(x,ix){ var t=makeTrack('inst',x.name,x.kind,x.preset); P.tracks.push(t);
+      var mk=function(start,len,den,dcx){ var r={id:uid(), start:start, len:len, loopLen:len, notes:[], player:{role:x.role, style:pl.style, cx:Math.max(0,Math.min(1,x.cx+(dcx||0))), en:Math.max(0.05,Math.min(1,x.en+(den||0))), fills:0.5, follow:true, variant:var0+ix}}; t.regions.push(r); genPlayer(t,r); r._sig=playerSig(r); return r; };
+      if(pl.full){ var pos=sb; AI_SECS.forEach(function(s){ if((AI_ACT[x.role]||AI_ACT.stabs).indexOf(s[0])>=0){ var r=mk(pos*4,s[1]*4,s[2],s[3]); if(!first) first={t:t,r:r}; } pos+=s[1]; }); }
+      else { var r2=mk(sb*4,total*4); if(!first) first={t:t,r:r2}; } });
+    if(pl.full){ var pos=sb; P.markers=AI_SECS.map(function(s){ var m={id:uid(), b:pos*4, name:s[0]}; pos+=s[1]; return m; }); P.loop.on=false; }
+    else if(!P.loop.on){ P.loop={on:true,start:sb,end:sb+Math.min(total,8)}; }
+    P.bars=Math.max(P.bars||64,sb+total+8); if(first) setSel(first.t.id,first.r.id);
+    changed(); toast('✦ '+on.length+' sporen toegevoegd'+(pl.full?' · volledig arrangement van '+total+' maten':'')+' · ⌘Z maakt alles in één keer ongedaan'); AI.plan.applied=true; renderPane(); }
+  function paintAi(){ var s=document.querySelector('.aistat'); if(s){ s.textContent=AI.msg; s.classList.toggle('busy',AI.busy); } var b=document.querySelector('[data-ai="plan"]'); if(b) b.disabled=AI.busy; }
+  function soundOpts(role,cur){ var h=''; (ROLE_CATS[role]||[]).forEach(function(cid){ var c=SE.CATS.find(function(x){ return x.id===cid; }); if(!c) return; h+='<optgroup label="'+esc(c.ic+' '+c.label)+'">'+c.items.filter(function(x){ return x[0]!=='sampler'&&x[0]!=='drumrack'&&(role!=='drums'||x[0]==='drums'); }).map(function(x){ var v=x[0]+'|'+x[1]; return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(x[1])+'</option>'; }).join('')+'</optgroup>'; });
+    if(cur && h.indexOf('value="'+esc(cur)+'"')<0) h='<option value="'+esc(cur)+'" selected>'+esc(cur.split('|')[1])+'</option>'+h; return h; }
+  function aiHTML(){ var an=AI.an, pl=AI.plan, key='';
+    try{ key=localStorage.getItem('gp-claude-key')||''; }catch(e){}
+    var h='<div class="rack">'+dev('✦ AI-producer','<textarea class="aiin" data-aiprompt placeholder="Wat moet erbij? Bijvoorbeeld: warme deep house met Rhodes en een rollende bas, zonder lead. Of: maak er een volledig nummer van.">'+esc(AI.prompt)+'</textarea>'+
+        '<div class="chips">'+AI_CHIPS.map(function(c,i){ return '<button data-aichip="'+i+'">'+esc(c)+'</button>'; }).join('')+'</div>'+
+        '<div class="srw aiact"><button class="hwb big" data-ai="plan"'+(AI.busy?' disabled':'')+'>✦ Analyseer en maak een plan</button>'+HS('ai.mode',[['local','Lokaal','Werkt altijd, gratis, in je browser'],['claude','Claude','Slimmer: gebruikt je eigen Anthropic API-sleutel']],AI.mode)+'<span class="aistat'+(AI.busy?' busy':'')+'">'+esc(AI.msg)+'</span></div>'+
+        (AI.mode==='claude'?'<div class="aikey"><label class="wsel"><span>API-sleutel (blijft in deze browser)</span><input type="password" data-aikey value="'+esc(key)+'" placeholder="sk-ant-…" autocomplete="off"></label><label class="wsel"><span>Model</span><select data-aimodel>'+[['claude-sonnet-5-6','Sonnet (aanbevolen)'],['claude-haiku-5-5','Haiku (snel, goedkoop)'],['claude-opus-5-6','Opus (meest doordacht)']].map(function(m){ return '<option value="'+m[0]+'"'+(m[0]===AI.model?' selected':'')+'>'+m[1]+'</option>'; }).join('')+'</select></label>'+
+          '<span class="mini">De analyse (tempo, toonsoort, akkoorden, sporen) en je wens gaan naar Claude; je audio zelf niet. Kosten per plan zijn meestal minder dan een cent. Maak een sleutel op console.anthropic.com.</span></div>':''),{c:'#b48cff',cls:'aidev',w:460});
+    if(an){ var chs=[]; for(var b=0;b<Math.min(16,an.bars);b++){ var c=an.chords[Math.floor(an.start/4)+b]||an.chords[b]; chs.push(c?c.name:'·'); }
+      h+=dev('Analyse',LCD(NAMES[an.key]+' '+esc(SCALES[an.scale]?SCALES[an.scale].label:an.scale),'Toonsoort · '+esc(an.keySrc))+
+        '<div class="srw"><div class="dlcd sm"><small>Tempo</small><b>'+an.bpm+'</b></div><div class="dlcd sm"><small>Energie</small><b>'+an.energy+'/5</b></div><div class="dlcd sm"><small>Maten</small><b>'+an.bars+'</b></div></div>'+
+        '<span class="mini">Akkoorden ('+esc(an.chordSrc||'nog geen')+')</span><div class="cchips">'+chs.map(function(c){ return '<i>'+esc(c)+'</i>'; }).join('')+'</div>'+
+        '<span class="mini">Al aanwezig</span><div class="cchips roles">'+(Object.keys(an.roles).map(function(r){ return '<i title="'+esc(an.roles[r].join(', '))+'">'+esc(PL_ROLE[r]||REC.ROLE_NL[r]||r)+'</i>'; }).join('')||'<i>niets</i>')+'</div>'+
+        (an.audioBpm&&Math.abs(an.audioBpm-an.bpm)>0.5?'<span class="mini warn">Je audio lijkt '+an.audioBpm+' BPM, het project staat op '+an.bpm+'.</span>':''),{cls:'narrow aian',w:250,c:'#5aa0ff'}); }
+    if(pl){ h+=dev('Plan',
+        '<p class="aiexp">'+esc(pl.explain)+'</p><div class="srw"><div class="dlcd sm"><small>Stijl</small><b>'+esc(STYLES[pl.style].label.split('·').pop().trim())+'</b></div><div class="dlcd sm"><small>Toonsoort</small><b>'+NAMES[pl.key]+' '+esc(SCALES[pl.scale]?SCALES[pl.scale].label.split(' ')[0]:'')+'</b></div><div class="dlcd sm"><small>Vorm</small><b>'+(pl.full?'Heel nummer':(pl.bars||8)+' maten')+'</b></div></div>'+
+        '<span class="mini">Akkoorden: '+esc(pl.chordSrc)+'</span>'+
+        '<div class="aitr">'+(pl.tracks.length?pl.tracks.map(function(t,i){ return '<div class="aitrk'+(t.on?'':' off')+'">'+LED('data-aion="'+i+'"',t.on)+'<div class="ainm"><b>'+esc(t.name)+'</b><small>'+esc(t.why)+'</small></div><select data-aipre="'+i+'">'+soundOpts(t.role,t.kind+'|'+t.preset)+'</select><button data-aiprev="'+i+'" title="Luister naar deze klank">▶</button></div>'; }).join(''):'<span class="mini">Geen nieuwe sporen: je project heeft deze rollen al. Vraag iets specifieks, bijvoorbeeld "voeg een arp toe".</span>')+'</div>'+
+        '<div class="srw aiact"><button class="hwb big" data-ai="go"'+(pl.tracks.some(function(t){ return t.on; })?'':' disabled')+'>＋ Voeg toe aan project</button><button class="hwb" data-ai="again">↻ Andere variant</button>'+(pl.applied?'<span class="mini ok">✓ Toegevoegd · ⌘Z om terug te gaan</span>':'')+'</div>'+
+        '<span class="mini">Engine: '+esc(pl.engine)+' · Nieuwe sporen zijn Session Players: ze volgen je akkoordspoor, en met het XY-vlak in de editor maak je ze eenvoudiger of drukker.</span>',{c:'#4fd37a',cls:'aiplan',w:520}); }
+    else if(!an) h+=dev('Hoe werkt het?','<span class="mini">1. Zet je sporen in het project: audio van je RD-8 of Nord, MIDI of Groove Partner-patronen.<br>2. Beschrijf wat je wilt, of laat het leeg: dan vult de AI aan wat ontbreekt.<br>3. De AI luistert naar tempo, toonsoort en akkoorden (Chord ID) en kijkt welke rollen er al zijn.<br>4. Je krijgt een plan met sporen en klanken; pas het aan en voeg het toe.<br><br><b>Lokaal</b> werkt altijd en gratis. <b>Claude</b> begrijpt vrije tekst veel beter ("iets als Ben Böhmer maar donkerder") en kiest zelf akkoorden, klanken en vorm.</span>',{cls:'narrow',w:330});
+    return h+'</div>'; }
   // ---------- plug-in-vensters (zoals in Logic) ----------
   var WINS=[], wdrag=null;
   var PLUG_UI={
@@ -1689,6 +1882,10 @@ var STUDIO = (function(){
     $('sPane').addEventListener('pointerdown',function(e){ var xy=e.target.closest('#sXY'); if(!xy) return; var r=selRegion(); if(!r||!r.player) return; pushUndo(); xyDrag=true; xy.setPointerCapture(e.pointerId); onXY(e,false); e.preventDefault(); });
     $('sPane').addEventListener('pointermove',function(e){ if(xyDrag) onXY(e,false); });
     $('sPane').addEventListener('pointerup',function(e){ if(xyDrag){ xyDrag=false; onXY(e,true); var r=selRegion(); toastQuiet(PL_ROLE[r.player.role]+': '+(r.player.cx<0.33?'eenvoudig':r.player.cx<0.66?'gemiddeld':'complex')+', '+(r.player.en<0.33?'zacht':r.player.en<0.66?'medium':'luid')); } });
+    $('sPane').addEventListener('input',function(e){ if(e.target.dataset&&e.target.dataset.aiprompt!==undefined) AI.prompt=e.target.value; var id=e.target.dataset&&e.target.dataset.scrcode; if(!id) return; var fx=findMfx(id); if(fx){ fx._draft=e.target.value; } });
+    $('sPane').addEventListener('keydown',function(e){ var ta=e.target; if(ta.dataset&&ta.dataset.aiprompt!==undefined){ e.stopPropagation(); if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); AI.prompt=ta.value; aiMakePlan(false); } return; } if(!ta.dataset||!ta.dataset.scrcode) return; e.stopPropagation();
+      if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); runScript(ta.dataset.scrcode); }
+      else if(e.key==='Tab'){ e.preventDefault(); var a=ta.selectionStart; ta.setRangeText('  ',a,ta.selectionEnd,'end'); } });
     var kbDown=null;
     $('sPane').addEventListener('pointerdown',function(e){ var k=e.target.closest('[data-kb]'); if(!k) return; e.preventDefault(); kbDown=+k.dataset.kb; k.classList.add('down'); noteOn(kbDown,100); });
     document.addEventListener('pointerup',function(){ if(kbDown==null) return; noteOff(kbDown); var el=document.querySelector('[data-kb="'+kbDown+'"]'); if(el) el.classList.remove('down'); kbDown=null; });
@@ -1767,6 +1964,7 @@ var STUDIO = (function(){
       if(d.st){ tab=d.st; UI.ed=true; renderPane(); applyLayout(); saveUI(); return; }
       if(d.pw){ var pq=d.pw.split(':'); openWin(pq[0],pq[1]); return; }
       if(d.addplug){ var rc=b.getBoundingClientRect(); addPlugMenu(d.addplug,rc.left,rc.bottom+2); return; }
+      if(d.mfxmenu){ var rc2=b.getBoundingClientRect(); mfxMenu(d.mfxmenu,rc2.left,rc2.bottom+2); return; }
       if(d.fold){ var tf=T(d.fold); tf.fold=!tf.fold; render(true); if(VIEW==='ses') renderSession(); save(); return; }
       if(d.openfx){ setSel(d.openfx,null); tab='fx'; UI.ed=true; render(true); applyLayout(); return; }
       if(d.openinst){ setSel(d.openinst,null); tab='inst'; UI.ed=true; render(true); applyLayout(); return; }
@@ -1796,10 +1994,21 @@ var STUDIO = (function(){
       if(d.em){ var te=selTrack(); EDM[te&&te.inst&&isDrum(te.inst.kind)?'drum':'mel']=d.em; renderPane(); return; }
       if(d.inav){ instStep(selTrack(),+d.inav); return; }
       if(d.hs){ var hv=d.v, num=hv!==''&&!isNaN(+hv)&&!/^(909|808|707|606)$/.test(hv)?+hv:hv;
+        if(d.hs==='ai.mode'){ var ta1=document.querySelector('[data-aiprompt]'); if(ta1) AI.prompt=ta1.value; AI.mode=hv; try{ localStorage.setItem('gp-ai-mode',hv); }catch(e){} renderPane(); return; }
         if(d.hs.indexOf('gps.')===0){ gpState()[d.hs.slice(4)]=num; renderPane(); return; }
+        if(d.hs.indexOf('mfxl.')===0){ var hp=d.hs.split('.'), hf=mfxList(selTrack()).find(function(x){ return x.id===hp[1]; }); if(hf){ pushUndo(); hf.params[hp[2]]=num; changed(false); renderPane(); if(SE.isPlaying()) SE.refresh(); } return; }
         var th=selTrack(); pushUndo(); setPath(th,d.hs,num); changed(false); renderPane(); if(SE.isPlaying()) SE.refresh(); return; }
       if(d.wave!==undefined){ var tw=selTrack(), pw=tw.inst.params; pushUndo(); pw.wave=(pw.wave||['sawtooth']).slice(); if(d.wave==='1'&&!d.v) pw.wave=[pw.wave[0]]; else pw.wave[+d.wave]=d.v; changed(false); renderPane(); SE.preview(P,tw,60+P.key); return; }
       if(d.usave){ saveUserPreset(selTrack()); return; }
+      if(d.addmfx){ addMfx(selTrack(),d.addmfx); return; }
+      if(d.ai){ var ta0=document.querySelector('[data-aiprompt]'); if(ta0) AI.prompt=ta0.value; if(d.ai==='plan') aiMakePlan(false); else if(d.ai==='again') aiMakePlan(true); else if(d.ai==='go') aiApply(); return; }
+      if(d.aichip!=null){ AI.prompt=AI_CHIPS[+d.aichip]; renderPane(); return; }
+      if(d.aiprev!=null){ var at=AI.plan.tracks[+d.aiprev]; var tmp=makeTrack('inst','x',at.kind,at.preset); SE.preview(P,tmp,at.role==='drums'||at.role==='perc'?36:48+P.key); return; }
+      if(d.mfxoff){ var tf=selTrack(); pushUndo(); tf.mfx[d.mfxoff].on=false; tf.mfx[d.mfxoff].shown=false; changed(); return; }
+      if(d.mfxpow||d.mfxrm||d.mfxmv){ var tm=selTrack(), L=mfxList(tm), id=(d.mfxpow||d.mfxrm||d.mfxmv).split(':')[0], ix=L.findIndex(function(x){ return x.id===id; }); if(ix<0) return; pushUndo();
+        if(d.mfxpow) L[ix].on=L[ix].on===false; else if(d.mfxrm) L.splice(ix,1); else { var to=Math.max(0,Math.min(L.length-1,ix+(+d.mfxmv.split(':')[1]))); L.splice(to,0,L.splice(ix,1)[0]); }
+        changed(); if(SE.isPlaying()) SE.refresh(); return; }
+      if(d.scrrun){ runScript(d.scrrun); return; }
       if(d.kboct){ KB.oct=Math.max(1,Math.min(6,KB.oct+(+d.kboct))); renderPane(); return; }
       if(d.plpow||d.plrm){ var tp=selTrack(), pl=(tp.plugins||[]).find(function(x){ return x.id===(d.plpow||d.plrm); }); if(!pl) return; pushUndo(); if(d.plpow) pl.on=pl.on===false; else tp.plugins=tp.plugins.filter(function(x){ return x!==pl; }); changed(); return; }
       if(d.addfx){ var ta=selTrack(); pushUndo(); ta.plugins=ta.plugins||[]; ta.plugins.push({id:uid(), type:d.addfx, on:true, params:clone(SE.PLUG_DEF[d.addfx])}); changed(); toast(SE.PLUG_NL[d.addfx]+' toegevoegd'); return; }
@@ -1870,6 +2079,12 @@ var STUDIO = (function(){
       if(d.padp){ changed(false); }
       if(d.sc){ pushUndo(); t.sc=t.sc||{amount:0.6,rel:0.18}; if(d.sc==='on'){ t.sc.on=e.target.checked; if(!t.sc.src){ var ss=document.querySelector('[data-sc="src"]'); t.sc.src=ss&&ss.value; } } else if(d.sc==='src') t.sc.src=v; else t.sc[d.sc]=+v; changed(); }
       if(d.gps){ var gs=gpState(); gs[d.gps]=(d.gps==='key')?+v:v; if(d.gps==='style'){ gs.swing=STYLES[v].swing; gs.chord=STYLES[v].chord; } renderPane(); }
+      if(d.aion!=null){ AI.plan.tracks[+d.aion].on=e.target.checked; renderPane(); }
+      if(d.aipre!=null){ var ap=v.split('|'), tk=AI.plan.tracks[+d.aipre]; tk.kind=ap[0]; tk.preset=ap[1]; SE.preview(P,makeTrack('inst','x',ap[0],ap[1]),tk.role==='drums'||tk.role==='perc'?36:48+P.key); }
+      if(d.aikey!==undefined){ try{ localStorage.setItem('gp-claude-key',v.trim()); }catch(e2){} }
+      if(d.aimodel!==undefined){ AI.model=v; try{ localStorage.setItem('gp-ai-model',v); }catch(e2){} }
+      if(d.scrpreset){ var sp=findMfx(d.scrpreset); if(sp&&v!==''){ pushUndo(); delete sp._draft; sp.params.code=SCRIPTS[+v][1]; sp.params.vals={}; changed(false); renderPane(); if(SE.isPlaying()) SE.refresh(); toast('Script: '+SCRIPTS[+v][0]); } }
+      if(d.scp2){ var sq=findMfx(d.scp2); if(sq){ sq.params.vals[d.pn]=e.target.type==='checkbox'?(e.target.checked?1:0):+v; save(); if(SE.isPlaying()) SE.refresh(); } }
       if(d.plsel){ var pq=d.plsel.split(':'), tq=selTrack(), pl2=(tq.plugins||[]).find(function(x){ return x.id===pq[0]; }); if(pl2){ pushUndo(); pl2.params[pq[1]]=isNaN(+v)?v:+v; SE.apply(P); save(); } }
       if(d.plk){ var rp=selRegion(); if(rp&&rp.player){ pushUndo(); if(d.plk==='follow') rp.player.follow=e.target.checked; else if(d.plk==='fills') rp.player.fills=+v; else rp.player[d.plk]=v; changed(false); if(d.plk!=='fills') renderPane(); } }
       if(d.mfx){ pushUndo(); var mq=d.mfx.split(':'); t.mfx=t.mfx||{}; t.mfx[mq[0]]=t.mfx[mq[0]]||{}; var tgt=t.mfx[mq[0]]; if(mq[1]==='on') tgt.on=e.target.checked; else if(mq[1]==='type'||mq[1]==='mode') tgt[mq[1]]=v; else tgt[mq[1]]=+v; changed(false); if(SE.isPlaying()) SE.refresh(); }
@@ -1930,6 +2145,7 @@ var STUDIO = (function(){
       var s=KEYMAP[k]; if(s!=null){ if(!e.repeat) noteOn(60+oct*12+s,100); e.preventDefault(); return; } }
     if(k==='backspace'||k==='delete'){ e.preventDefault(); if(delSelected()) return; var t2=selTrack(); if(t2 && await sure('Spoor "'+t2.name+'" verwijderen?')){ pushUndo(); P.tracks=P.tracks.filter(function(x){ return x!==t2; }); setSel(null,null); changed(); } return; }
     var tools={'1':'pointer','2':'pencil','3':'scissors','4':'eraser','5':'mute'}; if(tools[k]){ setTool(tools[k]); return; }
+    if(k==='a' && e.shiftKey && !mod){ tab='ai'; UI.ed=true; renderPane(); applyLayout(); return; }
     if(k==='m' && e.shiftKey){ openWin('__master','ma'); return; }
     if(k==='m'){ muteSelected(); return; }
     if(k==='b'||k==='y'){ LIB.open=!LIB.open; renderLib(); return; }
@@ -1959,5 +2175,5 @@ var STUDIO = (function(){
   function show(){ init().then(function(){ render(true); applyLayout(); }); }
   function hasContent(){ return P && songEnd()>0; }
 
-  return {init:init, show:show, fromAnalysis:fromAnalysis, stop:function(){ if(SE.isPlaying()) stop(); }, get P(){ return P; }, hasContent:hasContent};
+  return {init:init, show:show, fromAnalysis:fromAnalysis, stop:function(){ if(SE.isPlaying()) stop(); }, get P(){ return P; }, get AI(){ return AI; }, hasContent:hasContent};
 })();
