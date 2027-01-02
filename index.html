@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=7">
-<link rel="stylesheet" href="css/studio.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/studio.css?v=8">
 </head>
 <body>
 
@@ -118,12 +118,13 @@
         <button id="sMetro" class="tb" title="Metronoom (K)" aria-label="Metronoom">♩</button>
         <button id="sCountIn" class="tb" title="Inteller: 1 maat voor de opname" aria-label="Inteller">1234</button>
         <button id="sPiano" class="tb" title="Speel met je computertoetsenbord (Caps)" aria-label="Toetsenbord-piano">⌨</button>
+        <button id="sClk" class="tb" title="Stuur MIDI-klok naar je RD-8 en Nord" aria-label="MIDI-klok">SYNC</button>
       </div>
     </div>
     <div class="lcb-r">
-      <i class="mmeter" title="Master-niveau"><u id="sMM"></u></i>
+      <span class="lufsd" id="sLufs" title="Short-term loudness van de mix">– LUFS</span><i class="mmeter" title="Master-niveau"><u id="sMM"></u></i>
       <button id="sUndo" class="ib" title="Ongedaan maken (Cmd+Z)" aria-label="Ongedaan maken">↶</button><button id="sRedo" class="ib" title="Opnieuw (Shift+Cmd+Z)" aria-label="Opnieuw">↷</button>
-      <button id="sImport" class="ib2" title="Audio importeren">Importeer</button><input type="file" id="sFile" accept="audio/*,.wav,.aif,.aiff,.mp3" multiple hidden><input type="file" id="sJson" accept=".gps,.json" hidden>
+      <button id="sImport" class="ib2" title="Audio importeren">Importeer</button><input type="file" id="sFile" accept="audio/*,.wav,.aif,.aiff,.mp3" multiple hidden><input type="file" id="sJson" accept=".gps,.json" hidden><input type="file" id="sSmpFile" accept="audio/*,.wav,.aif,.aiff,.mp3" hidden>
       <details class="menu" id="sExpMenu"><summary class="btn ib2">Exporteer ▾</summary><div>
         <button data-exp="wav">Mix als WAV (hele project)</button><button data-exp="loop">Mix als WAV (alleen cycle)</button><button data-exp="stems">Losse sporen als WAV (stems)</button><button data-exp="midi">MIDI van alle instrumentsporen</button><button data-exp="json">Project als bestand (.gps)</button><button data-exp="openjson">Projectbestand openen …</button></div></details>
       <button id="sHelpBtn" class="ib" title="Sneltoetsen (?)" aria-label="Sneltoetsen">?</button>
@@ -199,12 +200,12 @@
 </footer>
 <div id="toast" role="status"></div>
 
-<script src="js/gp-core.js?v=7"></script>
-<script src="js/dsp.js?v=7"></script>
-<script src="js/recommend.js?v=7"></script>
-<script src="js/engine.js?v=7"></script>
-<script src="js/studio-engine.js?v=7"></script>
-<script src="js/studio.js?v=7"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/gp-core.js?v=8"></script>
+<script src="js/dsp.js?v=8"></script>
+<script src="js/recommend.js?v=8"></script>
+<script src="js/engine.js?v=8"></script>
+<script src="js/studio-engine.js?v=8"></script>
+<script src="js/studio.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

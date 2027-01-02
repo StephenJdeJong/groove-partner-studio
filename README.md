@@ -123,3 +123,27 @@ Dubbelklik op `index.html`. Werkt in Chrome en Safari.
   - in het venster voor een nieuw spoor per categorie, met ▶ om te luisteren (dubbelklik maakt het spoor meteen);
   - in de Inspector en het Instrument-tabblad in een keuzelijst die per categorie gegroepeerd is, met ◀ ▶ om door de klanken te bladeren;
   - in de bibliotheek per categorie.
+
+## Nieuw in versie 8 (fase 1)
+
+- **Sidechain-pomp** (tabblad Effecten): een spoor duikt weg op de kick van een bronspoor. Presets: Subtiel (−4 dB), Klassiek house (−8 dB) en Hard pompen (−18 dB). De bron kan een drumspoor zijn (kick-noten) of een audiospoor zoals je RD-8-opname; daarin zoekt de Studio de kicks zelf.
+- **Master-keten op Stereo Out**:
+  - bus-compressor (glue) en Drive;
+  - limiter met plafond, met een veiligheidsclipper zodat het plafond niet wordt overschreden;
+  - live LUFS (momentary en short-term);
+  - "Meet LUFS": rendert de mix en geeft de geïntegreerde LUFS, de piek en advies voor streaming of club.
+- **Sampler** (categorie Samplers & drum rack):
+  - laad een WAV of kies een audioregio, of via rechtsklik op een audioregio: "Nieuwe sampler van deze regio";
+  - begin, lengte, grondtoon, stemmen, attack, release, filter, loop en one-shot, met een golfvorm.
+- **Drum rack**:
+  - 13 pads op dezelfde noten als je RD-8; sleep per pad een WAV erop, met toon, volume en decay per pad;
+  - een leeg pad speelt de 909- of 808-klank;
+  - "Slice naar pads": hakt een audioregio op de transienten in stukjes en maakt een MIDI-regio die de loop terugspeelt.
+- **Audio warpen**:
+  - nieuwe audioregio's volgen het projecttempo met behoud van toonhoogte (WSOLA-tijdrekking), of varispeed;
+  - in de Inspector stel je het origineel tempo in, of meet je het met "Meet".
+- **MIDI-klok** (knop SYNC): stuurt start, stop, positie en 24 klokpulsen per tel naar je RD-8 en Nord, met instelbare vertraging.
+- **LFO's** (2 per spoor):
+  - op volume, kanaalfilter, pan, delay, reverb, synth-cutoff en -resonantie;
+  - synchroon met de maat (1/16 tot 16 maten), in 5 vormen.
+- **Automatisering** nu ook op reverb-send, synth-cutoff en -resonantie.
