@@ -16,7 +16,19 @@ var SE = (function(){
       'Dub kit':      {kit:'808', tune:-2, decay:1.8},
       'Hardgroove kit': {kit:'909', tune:1, decay:0.85},
       'Lo-fi kit':    {kit:'808', tune:-4, decay:0.7},
-      'Percussie hoog': {kit:'909', tune:7, decay:0.6}
+      'Percussie hoog': {kit:'909', tune:7, decay:0.6},
+      '707':          {kit:'707', tune:0, decay:1},
+      '606':          {kit:'606', tune:0, decay:1},
+      'CR-78':        {kit:'cr78', tune:0, decay:1},
+      'LinnDrum':     {kit:'linn', tune:0, decay:1},
+      'Akoestisch kit':{kit:'acoustic', tune:0, decay:1.1},
+      'Techno kit':   {kit:'techno', tune:0, decay:1},
+      'Industrial kit':{kit:'industrial', tune:-1, decay:1.2},
+      'Lo-fi tape kit':{kit:'lofi', tune:-2, decay:0.9},
+      '808 boom':     {kit:'808', tune:-3, decay:2.2},
+      '909 rave':     {kit:'909', tune:1, decay:1.3},
+      'Latin percussie':{kit:'acoustic', tune:3, decay:0.8},
+      '606 acid':     {kit:'606', tune:2, decay:0.8}
     },
     bass: {
       'Analoge bas': {wave:['sawtooth','square'], det:4, cut:420, res:3, env:0.55, dec:0.18, att:0.003, rel:0.06, peak:0.24},
@@ -31,7 +43,18 @@ var SE = (function(){
       'Pluck-bas':   {wave:['sawtooth'], det:0, cut:220, res:5, env:0.9, dec:0.09, att:0.002, rel:0.05, peak:0.22, sus:0.2},
       'Wobble-bas':  {wave:['sawtooth','square'], det:8, cut:500, res:8, env:0.2, dec:0.3, att:0.005, rel:0.1, peak:0.18, vib:18, vibRate:3, vibDelay:0.01, sub:0.4},
       'Diepe sub':   {wave:['sine'], det:0, cut:220, res:0.5, env:0, dec:0.5, att:0.02, rel:0.2, peak:0.5},
-      'Rubber-bas':  {wave:['square'], det:0, cut:450, res:3, env:0.5, dec:0.12, att:0.004, rel:0.06, peak:0.2, pitchEnv:2, pitchTime:0.03}
+      'Rubber-bas':  {wave:['square'], det:0, cut:450, res:3, env:0.5, dec:0.12, att:0.004, rel:0.06, peak:0.2, pitchEnv:2, pitchTime:0.03},
+      'Fretless':    {wave:['triangle','sine'], det:3, cut:900, res:1.5, env:0.2, dec:0.4, att:0.02, rel:0.2, peak:0.3, vib:8, vibDelay:0.3},
+      'Contrabas (upright)':{wave:['triangle','sine'], det:0, cut:700, res:1, env:0.5, dec:0.12, att:0.003, rel:0.15, peak:0.35, sus:0.25},
+      'Slap-bas':    {wave:['sawtooth','square'], det:2, cut:1400, res:3, env:0.8, dec:0.08, att:0.001, rel:0.08, peak:0.2, sus:0.3},
+      'Garage-bas':  {wave:['sawtooth','sine'], det:6, cut:600, res:4, env:0.35, dec:0.25, att:0.004, rel:0.1, peak:0.2, sub:0.4},
+      'Growl-bas':   {wave:['sawtooth','sawtooth'], det:18, cut:420, res:10, env:0.4, dec:0.2, att:0.005, rel:0.08, peak:0.15, vib:20, vibRate:6, vibDelay:0.01},
+      'Pulse-bas':   {wave:['square','square'], det:10, cut:800, res:2, env:0.4, dec:0.15, att:0.003, rel:0.08, peak:0.15},
+      'Detroit-bas': {wave:['sawtooth','square'], det:5, cut:360, res:7, env:0.5, dec:0.15, att:0.003, rel:0.08, peak:0.19, sub:0.3},
+      'Tech-house-bas':{wave:['sawtooth'], det:0, cut:300, res:9, env:0.6, dec:0.1, att:0.002, rel:0.05, peak:0.22, sus:0.35, sub:0.5},
+      'Minimal-bas': {wave:['sine','square'], det:0, cut:500, res:2, env:0.3, dec:0.1, att:0.003, rel:0.05, peak:0.3, sus:0.2},
+      'Jungle-sub':  {wave:['sine'], det:0, cut:400, res:0.5, env:0, dec:0.6, att:0.005, rel:0.3, peak:0.5, pitchEnv:-2, pitchTime:0.2},
+      'Saw-bas zwaar':{wave:['sawtooth','sawtooth'], uni:1, det:12, cut:700, res:2, env:0.3, dec:0.3, att:0.004, rel:0.1, peak:0.12, sub:0.6}
     },
     poly: {
       'Warme pad':    {wave:['sawtooth','sawtooth'], det:12, cut:900, res:0.7, env:0.15, dec:1.2, att:0.6, rel:1.0, peak:0.045},
@@ -62,7 +85,52 @@ var SE = (function(){
       'Blazers':      {wave:['sawtooth','sawtooth'], det:8, cut:900, res:1, env:0.55, dec:0.35, att:0.06, rel:0.2, peak:0.06, vib:6, vibDelay:0.35},
       'Ruis-sweep':   {wave:['sine'], det:0, cut:500, res:3, ftype:'bandpass', env:0.9, dec:2.5, att:0.6, rel:1.5, peak:0.12, noise:3},
       'Laser':        {wave:['square'], det:0, cut:6000, res:2, env:0.2, dec:0.2, att:0.001, rel:0.1, peak:0.05, pitchEnv:24, pitchTime:0.15, delay:0.5},
-      'Sci-fi drone': {wave:['sawtooth','sawtooth'], det:40, cut:600, res:10, env:0.1, dec:3, att:2, rel:3, peak:0.03, vib:30, vibRate:0.3, vibDelay:0.5, delay:0.5}
+      'Sci-fi drone': {wave:['sawtooth','sawtooth'], det:40, cut:600, res:10, env:0.1, dec:3, att:2, rel:3, peak:0.03, vib:30, vibRate:0.3, vibDelay:0.5, delay:0.5},
+      'Pulse lead':   {wave:['square'], det:0, cut:2800, res:1.5, env:0.3, dec:0.2, att:0.004, rel:0.12, peak:0.07, vib:10, delay:0.3},
+      'Chiptune':     {wave:['square'], det:0, cut:12000, res:0.5, env:0, dec:0.1, att:0.001, rel:0.03, peak:0.05, sus:0.7},
+      'Trance lead':  {wave:['sawtooth'], uni:3, det:18, cut:4000, res:1.5, env:0.3, dec:0.4, att:0.01, rel:0.3, peak:0.04, delay:0.4},
+      'Mini lead':    {wave:['sawtooth','square'], det:4, cut:1600, res:5, env:0.5, dec:0.3, att:0.005, rel:0.15, peak:0.07, vib:12, vibDelay:0.4},
+      'Detroit lead': {wave:['square','sawtooth'], det:7, cut:2200, res:3, env:0.4, dec:0.25, att:0.01, rel:0.2, peak:0.06, delay:0.5},
+      'Fluitje':      {wave:['sine'], det:0, cut:8000, res:0.5, env:0, dec:0.5, att:0.03, rel:0.15, peak:0.1, vib:18, vibRate:5.5, vibDelay:0.2},
+      'Warme strijkerspad':{wave:['sawtooth','sawtooth'], uni:2, det:14, cut:1800, res:0.5, env:0.05, dec:1, att:0.6, rel:1.2, peak:0.035, vib:6},
+      'Analoge brass-pad':{wave:['sawtooth','sawtooth'], det:9, cut:900, res:1, env:0.4, dec:0.8, att:0.2, rel:0.6, peak:0.05},
+      'Shimmer-pad':  {wave:['triangle','sawtooth'], uni:2, det:10, cut:6000, res:0.5, env:0.1, dec:1, att:1.2, rel:2, peak:0.03, delay:0.5},
+      'Sweep-pad':    {wave:['sawtooth','sawtooth'], det:12, cut:250, res:6, env:0.7, dec:3.5, att:0.8, rel:1.5, peak:0.045},
+      'Dub-pad':      {wave:['sawtooth','square'], det:10, cut:700, res:3, env:0.2, dec:1.5, att:0.4, rel:1.5, peak:0.045, delay:0.6},
+      'Trance-pad':   {wave:['sawtooth'], uni:4, det:20, cut:3000, res:0.8, env:0.2, dec:1, att:0.4, rel:1.2, peak:0.028},
+      'Koor (ooh)':   {wave:['sawtooth','triangle'], det:7, cut:550, res:5, ftype:'bandpass', env:0.05, dec:1, att:0.5, rel:1, peak:0.1, vib:9, vibRate:4.6, vibDelay:0.3},
+      'Vocal pad':    {wave:['sawtooth','sawtooth'], uni:1, det:11, cut:1200, res:6, ftype:'bandpass', env:0.1, dec:1, att:0.7, rel:1.4, peak:0.08, vib:7, vibRate:4.5},
+      'Formant lead': {wave:['sawtooth'], det:0, cut:800, res:9, ftype:'bandpass', env:0.4, dec:0.3, att:0.02, rel:0.2, peak:0.12, vib:12, vibDelay:0.25},
+      'Fluister':     {wave:['sine'], det:0, cut:2500, res:2, ftype:'bandpass', env:0.1, dec:1, att:0.3, rel:0.8, peak:0.06, noise:2.5},
+      'Filter-stab':  {wave:['sawtooth','sawtooth'], det:8, cut:400, res:8, env:0.9, dec:0.12, att:0.001, rel:0.15, peak:0.06, delay:0.35},
+      'Detroit-akkoord':{wave:['sawtooth','square'], det:6, cut:1300, res:1.5, env:0.5, dec:0.25, att:0.005, rel:0.3, peak:0.06, delay:0.4},
+      'Mineur 7-stab':{wave:['sawtooth','triangle'], det:5, cut:1900, res:1, env:0.5, dec:0.15, att:0.002, rel:0.12, peak:0.07},
+      'Sequence-pluck':{wave:['square'], det:0, cut:900, res:6, env:0.8, dec:0.08, att:0.001, rel:0.1, peak:0.07, sus:0},
+      'Detune-pluck': {wave:['sawtooth','sawtooth'], det:20, cut:1200, res:2, env:0.8, dec:0.15, att:0.001, rel:0.2, peak:0.06, sus:0.05, delay:0.4},
+      'Trance-pluck': {wave:['sawtooth'], uni:2, det:15, cut:1500, res:2, env:0.9, dec:0.12, att:0.001, rel:0.2, peak:0.05, sus:0, delay:0.5},
+      'Acid-pluck':   {wave:['sawtooth'], det:0, cut:350, res:16, env:0.9, dec:0.1, att:0.001, rel:0.1, peak:0.07, sus:0},
+      'Bel-pluck':    {wave:['triangle','sine'], det:2, cut:5000, res:1, env:0.6, dec:0.3, att:0.001, rel:0.8, peak:0.08, sus:0, delay:0.4},
+      'Staccato strijkers':{wave:['sawtooth','sawtooth'], uni:1, det:10, cut:2200, res:0.6, env:0.3, dec:0.12, att:0.01, rel:0.1, peak:0.05, sus:0.2},
+      'Legato strijkers':{wave:['sawtooth','sawtooth'], uni:2, det:9, cut:2000, res:0.5, env:0.05, dec:1, att:0.5, rel:1, peak:0.035, vib:9, vibRate:5.2, vibDelay:0.5},
+      'Cello':        {wave:['sawtooth','triangle'], det:5, cut:1200, res:1.2, env:0.1, dec:1, att:0.15, rel:0.4, peak:0.08, vib:12, vibRate:5, vibDelay:0.35},
+      'Trompet':      {wave:['sawtooth'], det:0, cut:1400, res:2, env:0.6, dec:0.2, att:0.04, rel:0.15, peak:0.08, vib:10, vibDelay:0.3, pitchEnv:-0.7, pitchTime:0.05},
+      'Hoorn':        {wave:['sawtooth','triangle'], det:4, cut:700, res:1, env:0.3, dec:0.4, att:0.08, rel:0.3, peak:0.08},
+      'Klarinet':     {wave:['square'], det:0, cut:1800, res:1, env:0.1, dec:0.5, att:0.05, rel:0.15, peak:0.08, vib:6, vibDelay:0.4},
+      'Hobo':         {wave:['sawtooth'], det:0, cut:1500, res:4, ftype:'bandpass', env:0.1, dec:0.5, att:0.05, rel:0.15, peak:0.12, vib:10, vibDelay:0.3},
+      'Panfluit':     {wave:['sine','triangle'], det:2, cut:4000, res:0.5, env:0, dec:0.5, att:0.08, rel:0.25, peak:0.1, noise:0.08, vib:14, vibDelay:0.25},
+      'Clean gitaar': {wave:['sawtooth','triangle'], det:3, cut:2500, res:1, env:0.7, dec:0.35, att:0.002, rel:0.3, peak:0.09, sus:0.15},
+      'Gedempte gitaar':{wave:['sawtooth'], det:0, cut:900, res:1.5, env:0.6, dec:0.08, att:0.001, rel:0.06, peak:0.11, sus:0},
+      'Funk gitaar':  {wave:['sawtooth','square'], det:2, cut:2000, res:3, env:0.8, dec:0.1, att:0.001, rel:0.08, peak:0.08, sus:0.1},
+      'Nylon gitaar': {wave:['triangle','sine'], det:2, cut:2200, res:1, env:0.5, dec:0.4, att:0.002, rel:0.4, peak:0.13, sus:0.1},
+      'Sitar-achtig': {wave:['sawtooth'], det:4, cut:1800, res:8, ftype:'bandpass', env:0.5, dec:0.6, att:0.001, rel:0.5, peak:0.14, sus:0.2, pitchEnv:0.4, pitchTime:0.1, vib:6},
+      'Banjo':        {wave:['square','sawtooth'], det:3, cut:3500, res:2, env:0.7, dec:0.12, att:0.001, rel:0.2, peak:0.07, sus:0},
+      'Riser':        {wave:['sawtooth','sawtooth'], det:25, cut:800, res:5, env:0.9, dec:6, att:3, rel:0.5, peak:0.04, pitchEnv:-24, pitchTime:4, noise:0.5},
+      'Downlifter':   {wave:['sawtooth'], det:10, cut:3000, res:3, env:0.2, dec:2, att:0.01, rel:1, peak:0.05, pitchEnv:24, pitchTime:2.5, noise:0.3},
+      'Impact':       {wave:['sine'], det:0, cut:300, res:1, env:0.3, dec:2, att:0.001, rel:2, peak:0.5, pitchEnv:24, pitchTime:0.15, noise:0.3, sus:0},
+      'Wind':         {wave:['sine'], det:0, cut:900, res:4, ftype:'bandpass', env:0.5, dec:4, att:1.5, rel:2, peak:0.02, noise:4, vib:300, vibRate:0.2},
+      'Vinyl-kraak':  {wave:['sine'], det:0, cut:3500, res:1, ftype:'highpass', env:0, dec:1, att:0.01, rel:0.3, peak:0.005, noise:3},
+      'Zap':          {wave:['square'], det:0, cut:5000, res:6, env:0.9, dec:0.1, att:0.001, rel:0.05, peak:0.05, pitchEnv:36, pitchTime:0.12, sus:0},
+      'Alarm':        {wave:['square','sawtooth'], det:0, cut:3000, res:2, env:0, dec:1, att:0.01, rel:0.1, peak:0.03, vib:200, vibRate:3, vibDelay:0.01}
     },
     sampler: {
       'Sampler (leeg)': {buf:null, root:60, off:0, len:0, tune:0, att:0.003, rel:0.15, loop:false, cut:16000, gain:1, oneshot:false},
@@ -90,25 +158,49 @@ var SE = (function(){
       'Glockenspiel': {model:'glock', cut:9000, peak:0.09},
       'FM-bel':       {model:'bell', ratio:3.5, index:5, mdec:1, decay:3, cut:9000, peak:0.1},
       'Harp':         {model:'harp', cut:5000, peak:0.14},
-      'Pizzicato':    {model:'pizz', cut:2500, peak:0.14}
+      'Pizzicato':    {model:'pizz', cut:2500, peak:0.14},
+      'Vleugel (helder)':{parts:[['triangle',1,1],['sine',2,0.6],['sine',3,0.3],['sine',4,0.18],['sawtooth',1,0.06]], decay:2.2, cut:7000, peak:0.15},
+      'Buffetpiano (warm)':{parts:[['triangle',1,1],['sine',2,0.4],['sine',3,0.15]], decay:1.6, cut:2800, peak:0.17},
+      'Honky-tonk':   {parts:[['triangle',1,1],['triangle',1.006,0.8],['sine',2,0.4],['sine',2.01,0.3]], decay:1.5, cut:5000, peak:0.12},
+      'Speelgoedpiano':{parts:[['sine',1,1],['sine',4.2,0.5],['sine',6.8,0.2]], decay:0.8, cut:9000, peak:0.12, rel:0.3},
+      'Suitcase EP':  {parts:[['sine',1,1],['sine',2,0.3],['sine',7,0.08]], decay:2.5, cut:3500, peak:0.15, trem:4.5},
+      'DX-EP 2':      {model:'fm', ratio:1, index:3.2, mdec:0.4, decay:1.6, cut:9000, peak:0.13},
+      'Drawbar 888':  {parts:[['sine',0.5,0.8],['sine',1,0.8],['sine',1.5,0.8],['sine',2,0.4],['sine',4,0.3]], decay:0, cut:7000, peak:0.05, rel:0.08},
+      'Rock-orgel':   {parts:[['square',1,0.5],['sine',2,0.6],['sawtooth',3,0.2],['sine',0.5,0.5]], decay:0, cut:3500, peak:0.06, trem:6.8, rel:0.08},
+      'Percussie-orgel':{parts:[['sine',1,0.8],['sine',2,0.5],['sine',3,0.5],['sine',0.5,0.6]], decay:0.9, cut:6000, peak:0.07, rel:0.08},
+      'Harmonium':    {parts:[['sawtooth',1,0.5],['square',2,0.2],['sawtooth',0.5,0.3]], decay:0, cut:1800, peak:0.06, rel:0.2},
+      'Celesta':      {parts:[['sine',1,1],['sine',4,0.25]], decay:1.4, cut:9000, peak:0.12, rel:0.5},
+      'Speeldoos':    {parts:[['sine',2,1],['sine',5.9,0.3],['sine',9.1,0.1]], decay:1.1, cut:10000, peak:0.1, rel:0.6},
+      'Xylofoon':     {parts:[['sine',1,1],['sine',3,0.4],['sine',6.3,0.1]], decay:0.3, cut:9000, peak:0.16, rel:0.08},
+      'Buisklok':     {model:'bell', ratio:2.5, index:4, mdec:1.5, decay:4, cut:8000, peak:0.08},
+      'Steeldrum':    {model:'fm', ratio:1.5, index:2.5, mdec:0.3, decay:1, cut:6000, peak:0.12},
+      'Koto':         {parts:[['sawtooth',1,0.6],['triangle',1,0.6],['sine',3,0.2]], decay:0.9, cut:3000, peak:0.13, rel:0.4},
+      'Mbira':        {parts:[['sine',1,1],['sine',5.4,0.35],['sine',11.2,0.1]], decay:0.9, cut:7000, peak:0.13, rel:0.3},
+      'Harp (warm)':  {model:'harp', cut:3000, peak:0.15}
     }
   };
   // categorieën zoals in de Logic-bibliotheek: [soort, klank]
   var CATS = [
-    {id:'drums', label:'Drums & percussie', ic:'🥁', items:[['drums','909 (RD-8)'],['drums','808'],['drums','Strak & kort'],['drums','Diep & lang'],['drums','808 electro'],['drums','Minimal kit'],['drums','Dub kit'],['drums','Hardgroove kit'],['drums','Lo-fi kit'],['drums','Percussie hoog']]},
-    {id:'bass', label:'Bas', ic:'〰', items:[['bass','Analoge bas'],['bass','Moog-bas'],['bass','Sub bas'],['bass','Diepe sub'],['bass','808-bas'],['bass','Acid 303'],['bass','Dub bas'],['bass','Reese bas'],['bass','Electro bas'],['bass','Pluck-bas'],['bass','Rubber-bas'],['bass','Wobble-bas'],['bass','Orgelbas'],['keys','FM-bas-keys']]},
-    {id:'keys', label:'Piano & keys', ic:'🎹', items:[['keys','Housepiano'],['keys','Lo-fi piano'],['keys','Elektrische piano'],['keys','Donkere Rhodes'],['keys','Wurli'],['keys','FM-piano (DX)'],['keys','Clavinet']]},
-    {id:'organ', label:'Orgels', ic:'⛪', items:[['keys','M1-orgel'],['keys','Korg-orgel'],['keys','Jazz-orgel'],['keys','Kerkorgel']]},
-    {id:'pads', label:'Synth-pads', ic:'☁', items:[['poly','Warme pad'],['poly','Donkere pad'],['poly','Glas-pad'],['poly','Supersaw-pad'],['poly','Supersaw'],['poly','Koor (aah)'],['poly','Ambient drone'],['poly','Detroit strings']]},
-    {id:'leads', label:'Synth-leads', ic:'⚡', items:[['poly','Zachte lead'],['poly','Square lead'],['poly','Saw lead'],['poly','Acid lead'],['poly','Sync-lead'],['poly','Fluit-lead'],['poly','Hoover']]},
-    {id:'stabs', label:'Stabs & akkoorden', ic:'▮', items:[['poly','Dub stab'],['poly','Chicago-stab'],['poly','Techno-stab'],['poly','Rave-stab'],['poly','Brass stab']]},
-    {id:'plucks', label:'Plucks & arps', ic:'✦', items:[['poly','Pluck'],['poly','Arp-pluck'],['poly','Belletjes'],['poly','Kalimba'],['keys','Harp']]},
-    {id:'mallets', label:'Bells & mallets', ic:'🔔', items:[['keys','Vibrafoon'],['keys','Marimba'],['keys','Glockenspiel'],['keys','FM-bel']]},
-    {id:'orch', label:'Orkest & blazers', ic:'🎻', items:[['poly','Strijkers'],['keys','Pizzicato'],['poly','Blazers'],['poly','Fluit-lead']]},
-    {id:'fx', label:'FX & texturen', ic:'✺', items:[['poly','Ruis-sweep'],['poly','Laser'],['poly','Sci-fi drone']]},
+    {id:'drums', label:'Drumkits', ic:'🥁', items:[['drums','909 (RD-8)'],['drums','909 rave'],['drums','808'],['drums','808 boom'],['drums','808 electro'],['drums','707'],['drums','606'],['drums','606 acid'],['drums','CR-78'],['drums','LinnDrum'],['drums','Akoestisch kit'],['drums','Techno kit'],['drums','Industrial kit'],['drums','Lo-fi tape kit'],['drums','Minimal kit'],['drums','Dub kit'],['drums','Hardgroove kit'],['drums','Lo-fi kit'],['drums','Strak & kort'],['drums','Diep & lang']]},
+    {id:'perc', label:'Percussie', ic:'🪘', items:[['drums','Percussie hoog'],['drums','Latin percussie']]},
+    {id:'bass', label:'Bas', ic:'〰', items:[['bass','Analoge bas'],['bass','Moog-bas'],['bass','Sub bas'],['bass','Diepe sub'],['bass','808-bas'],['bass','Jungle-sub'],['bass','Acid 303'],['bass','Dub bas'],['bass','Detroit-bas'],['bass','Tech-house-bas'],['bass','Minimal-bas'],['bass','Garage-bas'],['bass','Reese bas'],['bass','Growl-bas'],['bass','Wobble-bas'],['bass','Saw-bas zwaar'],['bass','Pulse-bas'],['bass','Electro bas'],['bass','Pluck-bas'],['bass','Rubber-bas'],['bass','Orgelbas'],['bass','Fretless'],['bass','Contrabas (upright)'],['bass','Slap-bas'],['keys','FM-bas-keys']]},
+    {id:'keys', label:'Piano', ic:'🎹', items:[['keys','Housepiano'],['keys','Vleugel (helder)'],['keys','Buffetpiano (warm)'],['keys','Lo-fi piano'],['keys','Honky-tonk'],['keys','Speelgoedpiano']]},
+    {id:'ep', label:'Elektrische piano', ic:'🎛', items:[['keys','Elektrische piano'],['keys','Donkere Rhodes'],['keys','Suitcase EP'],['keys','Wurli'],['keys','FM-piano (DX)'],['keys','DX-EP 2'],['keys','Clavinet']]},
+    {id:'organ', label:'Orgels', ic:'⛪', items:[['keys','M1-orgel'],['keys','Korg-orgel'],['keys','Drawbar 888'],['keys','Jazz-orgel'],['keys','Rock-orgel'],['keys','Percussie-orgel'],['keys','Harmonium'],['keys','Kerkorgel']]},
+    {id:'pads', label:'Synth-pads', ic:'☁', items:[['poly','Warme pad'],['poly','Donkere pad'],['poly','Glas-pad'],['poly','Shimmer-pad'],['poly','Sweep-pad'],['poly','Dub-pad'],['poly','Trance-pad'],['poly','Supersaw-pad'],['poly','Supersaw'],['poly','Warme strijkerspad'],['poly','Analoge brass-pad'],['poly','Ambient drone'],['poly','Detroit strings']]},
+    {id:'leads', label:'Synth-leads', ic:'⚡', items:[['poly','Zachte lead'],['poly','Square lead'],['poly','Pulse lead'],['poly','Saw lead'],['poly','Trance lead'],['poly','Mini lead'],['poly','Detroit lead'],['poly','Acid lead'],['poly','Sync-lead'],['poly','Hoover'],['poly','Chiptune'],['poly','Fluit-lead'],['poly','Fluitje']]},
+    {id:'stabs', label:'Stabs & akkoorden', ic:'▮', items:[['poly','Dub stab'],['poly','Chicago-stab'],['poly','Detroit-akkoord'],['poly','Mineur 7-stab'],['poly','Filter-stab'],['poly','Techno-stab'],['poly','Rave-stab'],['poly','Brass stab']]},
+    {id:'plucks', label:'Plucks & sequences', ic:'✦', items:[['poly','Pluck'],['poly','Arp-pluck'],['poly','Sequence-pluck'],['poly','Detune-pluck'],['poly','Trance-pluck'],['poly','Acid-pluck'],['poly','Bel-pluck'],['poly','Belletjes'],['poly','Kalimba']]},
+    {id:'mallets', label:'Bells & mallets', ic:'🔔', items:[['keys','Vibrafoon'],['keys','Marimba'],['keys','Xylofoon'],['keys','Glockenspiel'],['keys','Celesta'],['keys','Speeldoos'],['keys','Buisklok'],['keys','FM-bel']]},
+    {id:'strings', label:'Strijkers', ic:'🎻', items:[['poly','Strijkers'],['poly','Legato strijkers'],['poly','Staccato strijkers'],['poly','Cello'],['keys','Pizzicato'],['keys','Harp'],['keys','Harp (warm)']]},
+    {id:'brass', label:'Blazers & houtblazers', ic:'🎺', items:[['poly','Blazers'],['poly','Trompet'],['poly','Hoorn'],['poly','Klarinet'],['poly','Hobo'],['poly','Panfluit'],['poly','Fluit-lead']]},
+    {id:'guitar', label:'Gitaar & snaren', ic:'🎸', items:[['poly','Clean gitaar'],['poly','Gedempte gitaar'],['poly','Funk gitaar'],['poly','Nylon gitaar'],['poly','Banjo'],['poly','Sitar-achtig'],['keys','Koto']]},
+    {id:'voice', label:'Koor & stem', ic:'🗣', items:[['poly','Koor (aah)'],['poly','Koor (ooh)'],['poly','Vocal pad'],['poly','Formant lead'],['poly','Fluister']]},
+    {id:'world', label:'Wereld', ic:'🌍', items:[['keys','Steeldrum'],['keys','Mbira'],['poly','Kalimba'],['keys','Koto'],['poly','Sitar-achtig'],['poly','Panfluit']]},
+    {id:'fx', label:'FX & texturen', ic:'✺', items:[['poly','Riser'],['poly','Downlifter'],['poly','Impact'],['poly','Ruis-sweep'],['poly','Wind'],['poly','Vinyl-kraak'],['poly','Laser'],['poly','Zap'],['poly','Alarm'],['poly','Sci-fi drone']]},
     {id:'samplers', label:'Samplers & drum rack', ic:'🎛', items:[['drumrack','Drum rack (909-basis)'],['drumrack','Drum rack (808-basis)'],['sampler','Sampler (leeg)'],['sampler','Sampler one-shot']]}
   ];
-  function catOf(kind,preset){ for(var i=0;i<CATS.length;i++) if(CATS[i].items.some(function(x){ return x[0]===kind&&x[1]===preset; })) return CATS[i]; return CATS[0]; }
+  function catOf(kind,preset){ for(var i=0;i<CATS.length;i++) if(CATS[i].items.some(function(x){ return x[0]===kind&&x[1]===preset; })) return CATS[i]; return {id:'?',label:'Overig',ic:'•',items:[]}; }
   var KIND_NL = {drums:'Drums', bass:'Bas-synth', poly:'Poly-synth', keys:'Keys', sampler:'Sampler', drumrack:'Drum rack'};
   var BUFS={}, WARPFN=null;
   var DRUM_KIND = {35:'kick',36:'kick',37:'rim',38:'snare',40:'snare',39:'clap',42:'ch',44:'ch',46:'oh',49:'ride',51:'ride',
@@ -121,25 +213,43 @@ var SE = (function(){
   function noise(ctx,out,t,d,type,f,q,peak){ var s=ctx.createBufferSource(); s.buffer=noiseBuf(ctx); var fl=ctx.createBiquadFilter(); fl.type=type; fl.frequency.value=f; fl.Q.value=q; var g=ctx.createGain(); s.connect(fl); fl.connect(g); g.connect(out); env(g,t,0.001,peak,d); s.start(t,Math.random()*0.5); s.stop(t+d+0.05); }
   function osc(ctx,out,t,type,f,d,peak,f2){ var o=ctx.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d*0.6); var g=ctx.createGain(); o.connect(g); g.connect(out); env(g,t,0.002,peak,d); o.start(t); o.stop(t+d+0.05); }
 
+  // drumcomputer-modellen: kick [start-Hz, eind-Hz, decay, klik], snare [toon-Hz, ruisband, decay, ruis-mix], hats [type, hp, ch-decay, oh-decay], tom-basis, clap-spreiding, toonkleur
+  var KITS={
+    '909':{kick:[165,46,0.42,0.5], sn:[190,1900,0.16,0.45], hat:['noise',8000,0.045,0.28], tom:95, clap:0.011, tone:1},
+    '808':{kick:[120,44,0.9,0.1], sn:[230,1700,0.17,0.35], hat:['metal',7500,0.05,0.35], tom:85, clap:0.012, tone:0.9},
+    '707':{kick:[140,52,0.32,0.35], sn:[210,2300,0.12,0.5], hat:['noise',9000,0.035,0.22], tom:110, clap:0.009, tone:1.1},
+    '606':{kick:[110,55,0.25,0.2], sn:[260,2600,0.1,0.55], hat:['metal',9000,0.03,0.2], tom:120, clap:0.01, tone:1.15},
+    'cr78':{kick:[90,60,0.2,0], sn:[300,3000,0.08,0.3], hat:['metal',8500,0.025,0.15], tom:140, clap:0.014, tone:1.2},
+    'linn':{kick:[95,50,0.3,0.6], sn:[180,1500,0.22,0.6], hat:['noise',7000,0.06,0.3], tom:90, clap:0.013, tone:0.95},
+    'acoustic':{kick:[85,48,0.35,0.7], sn:[200,1200,0.28,0.7], hat:['noise',6000,0.07,0.45], tom:80, clap:0.015, tone:0.85},
+    'techno':{kick:[180,42,0.55,0.9], sn:[170,1600,0.2,0.5], hat:['noise',9500,0.04,0.3], tom:75, clap:0.01, tone:1, dist:1},
+    'industrial':{kick:[200,40,0.6,1], sn:[150,900,0.3,0.8], hat:['metal',5000,0.06,0.4], tom:70, clap:0.02, tone:0.8, dist:1},
+    'lofi':{kick:[110,48,0.4,0.2], sn:[180,1100,0.18,0.5], hat:['noise',5500,0.05,0.25], tom:90, clap:0.012, tone:0.8, lofi:1}};
+  var METAL=[205.3,304.4,369.6,522.7,540,800];
+  function metalHat(ctx,out,t,dur,v,hp){ var g=ctx.createGain(), bp=ctx.createBiquadFilter(), h=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=10000; bp.Q.value=0.8; h.type='highpass'; h.frequency.value=hp;
+    g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); bp.connect(h); h.connect(g); g.connect(out);
+    METAL.forEach(function(f){ var o=ctx.createOscillator(); o.type='square'; o.frequency.value=f*1.02; o.connect(bp); o.start(t); o.stop(t+dur+0.02); }); }
   function drum(ctx,out,t,note,v,p){
     var k=DRUM_KIND[note]; if(!k) return;
-    var tu=Math.pow(2,(p.tune||0)/12), dc=p.decay||1, is808=p.kit==='808';
+    var K=KITS[p.kit]||KITS['909'], tu=Math.pow(2,(p.tune||0)/12), dc=p.decay||1, o2=out;
+    if(K.dist||K.lofi){ var ws=ctx.createWaveShaper(); ws.curve=driveCurve(K.dist?0.55:0.3); var lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=K.lofi?6000:16000; ws.connect(lp); lp.connect(out); o2=ws; setTimeout(function(){ try{ ws.disconnect(); lp.disconnect(); }catch(e){} },(t-ctx.currentTime+2)*1000+500); }
+    var tn=K.tone*tu;
     switch(k){
-      case 'kick': is808 ? osc(ctx,out,t,'sine',120*tu,0.9*dc,1.0*v,44*tu) : osc(ctx,out,t,'sine',165*tu,0.42*dc,0.95*v,46*tu); break;
-      case 'clap': [0,0.011,0.022].forEach(function(x){ noise(ctx,out,t+x,0.02,'bandpass',1250*tu,1.3,0.55*v); }); noise(ctx,out,t+0.03,0.16*dc,'bandpass',1250*tu,1.1,0.4*v); break;
-      case 'snare': noise(ctx,out,t,0.16*dc,'bandpass',1900*tu,0.8,0.45*v); osc(ctx,out,t,'triangle',(is808?230:190)*tu,0.09*dc,0.3*v); break;
-      case 'rim': osc(ctx,out,t,'square',1750*tu,0.03,0.18*v); osc(ctx,out,t,'triangle',480*tu,0.03,0.2*v); break;
-      case 'ch': noise(ctx,out,t,0.045*dc,'highpass',8000,0.7,0.32*v); break;
-      case 'oh': noise(ctx,out,t,0.28*dc,'highpass',7500,0.7,0.22*v); break;
-      case 'ride': noise(ctx,out,t,0.45*dc,'bandpass',6200,0.6,0.12*v); break;
-      case 'tomLo': osc(ctx,out,t,'sine',95*tu,0.3*dc,0.6*v,70*tu); break;
-      case 'tomMid': osc(ctx,out,t,'sine',135*tu,0.26*dc,0.55*v,100*tu); break;
-      case 'tomHi': osc(ctx,out,t,'sine',185*tu,0.22*dc,0.5*v,140*tu); break;
-      case 'congaHi': osc(ctx,out,t,'sine',340*tu,0.17*dc,0.45*v,320*tu); break;
-      case 'congaMute': osc(ctx,out,t,'sine',340*tu,0.06,0.45*v,320*tu); break;
-      case 'congaLo': osc(ctx,out,t,'sine',225*tu,0.22*dc,0.45*v,210*tu); break;
-      case 'shaker': noise(ctx,out,t,0.05*dc,'highpass',6500,0.6,0.16*v); break;
-      case 'cowbell': osc(ctx,out,t,'square',560*tu,0.18*dc,0.06*v); osc(ctx,out,t,'square',845*tu,0.18*dc,0.06*v); break;
+      case 'kick': osc(ctx,o2,t,'sine',K.kick[0]*tu,K.kick[2]*dc,0.95*v,K.kick[1]*tu); if(K.kick[3]) noise(ctx,o2,t,0.012,'highpass',2500,0.7,0.25*K.kick[3]*v); break;
+      case 'clap': [0,K.clap,K.clap*2].forEach(function(x){ noise(ctx,o2,t+x,0.02,'bandpass',1250*tn,1.3,0.55*v); }); noise(ctx,o2,t+K.clap*2.8,0.16*dc,'bandpass',1250*tn,1.1,0.4*v); break;
+      case 'snare': noise(ctx,o2,t,K.sn[2]*dc,'bandpass',K.sn[1]*tn,0.8,K.sn[3]*v); osc(ctx,o2,t,'triangle',K.sn[0]*tu,0.09*dc,0.32*v); break;
+      case 'rim': osc(ctx,o2,t,'square',1750*tn,0.03,0.18*v); osc(ctx,o2,t,'triangle',480*tn,0.03,0.2*v); break;
+      case 'ch': K.hat[0]==='metal'?metalHat(ctx,o2,t,K.hat[2]*dc+0.01,0.18*v,K.hat[1]):noise(ctx,o2,t,K.hat[2]*dc,'highpass',K.hat[1],0.7,0.32*v); break;
+      case 'oh': K.hat[0]==='metal'?metalHat(ctx,o2,t,K.hat[3]*dc,0.14*v,K.hat[1]-500):noise(ctx,o2,t,K.hat[3]*dc,'highpass',K.hat[1]-500,0.7,0.22*v); break;
+      case 'ride': K.hat[0]==='metal'?metalHat(ctx,o2,t,0.6*dc,0.08*v,5000):noise(ctx,o2,t,0.45*dc,'bandpass',6200,0.6,0.12*v); break;
+      case 'tomLo': osc(ctx,o2,t,'sine',K.tom*tu,0.3*dc,0.6*v,K.tom*0.74*tu); break;
+      case 'tomMid': osc(ctx,o2,t,'sine',K.tom*1.42*tu,0.26*dc,0.55*v,K.tom*1.05*tu); break;
+      case 'tomHi': osc(ctx,o2,t,'sine',K.tom*1.95*tu,0.22*dc,0.5*v,K.tom*1.47*tu); break;
+      case 'congaHi': osc(ctx,o2,t,'sine',340*tu,0.17*dc,0.45*v,320*tu); break;
+      case 'congaMute': osc(ctx,o2,t,'sine',340*tu,0.06,0.45*v,320*tu); break;
+      case 'congaLo': osc(ctx,o2,t,'sine',225*tu,0.22*dc,0.45*v,210*tu); break;
+      case 'shaker': noise(ctx,o2,t,0.05*dc,'highpass',6500,0.6,0.16*v); break;
+      case 'cowbell': osc(ctx,o2,t,'square',560*tn,0.18*dc,0.06*v); osc(ctx,o2,t,'square',845*tn,0.18*dc,0.06*v); break;
     }
   }
 
@@ -176,7 +286,8 @@ var SE = (function(){
       mod.connect(mg); mg.connect(car.frequency); car.connect(fl); car.start(t); mod.start(t); oscs=[car,mod]; decay=p.decay||(p.model==='bell'?3:1.8); rel=p.model==='bell'?0.8:0.25;
     } else {
       var parts;
-      if(p.model==='organ'){ parts=[['square',1,0.5],['sine',2,0.6],['sine',4,0.25],['sine',0.5,0.5]]; decay=0; }
+      if(p.parts){ parts=p.parts; decay=p.decay==null?1.2:p.decay; rel=p.rel||0.2; }
+      else if(p.model==='organ'){ parts=[['square',1,0.5],['sine',2,0.6],['sine',4,0.25],['sine',0.5,0.5]]; decay=0; }
       else if(p.model==='church'){ parts=[['sine',0.5,0.6],['sine',1,0.8],['sine',2,0.5],['sine',3,0.3],['sine',4,0.3],['sine',8,0.12]]; decay=0; rel=0.6; }
       else if(p.model==='ep'){ parts=[['sine',1,1],['sine',2,0.25],['sine',3.5,0.18]]; decay=2.2; }
       else if(p.model==='wurli'){ parts=[['triangle',1,1],['sine',2,0.35],['square',1,0.06]]; decay=1.6; }

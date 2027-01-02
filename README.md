@@ -188,3 +188,13 @@ Dubbelklik op `index.html`. Werkt in Chrome en Safari.
   - de luidheid wordt afgesteld op het gekozen doel (−14 tot −7 LUFS);
   - karakters: Clean, Warm, Punch en Transparant;
   - A/B-vergelijken met loudness-compensatie, en alle knoppen zijn daarna zelf bij te stellen.
+
+## Versie 11 – hardware-look en grotere bibliotheek
+
+- **Bibliotheek**: 160 klanken in 18 categorieën (Piano, Elektrische piano, Orgels, Synth-pads, Leads, Stabs, Plucks, Bells & mallets, Strijkers, Blazers, Gitaar, Koor & stem, Wereld, FX …) en 10 drummodellen (909, 808, 707, 606, CR-78, Linn, akoestisch, techno, industrial, lo-fi).
+- **Zoeken** in de bibliotheek en in *Nieuw spoor*; categorieën klap je in en uit.
+- **Mijn klanken**: ★ *Bewaar als eigen klank* bewaart je instellingen als preset (in deze browser).
+- **Instrument, Effecten, Groove Partner en Opnemen & MIDI** zijn nu apparaten in een rack, zoals in Logic en Ableton: draaiknoppen met waardering, LED-schakelaars, keuzeknoppen, displays, ADSR-, filter-, LFO- en sidechaincurves.
+- Synth-apparaat met oscillatoren (2 golfvormen), filter (LP/BP/HP), versterker en modulatie; drumcomputer met model, toonhoogte, uitsterven en pads om te beluisteren.
+- Insert-effecten direct in het rack: aan/uit, verwijderen, ＋ Effect.
+- **Schermtoetsenbord** (2 octaven) om klanken te spelen zonder Nord.
