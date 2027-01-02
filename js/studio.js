@@ -1268,6 +1268,7 @@ var STUDIO = (function(){
       {l:'Kwantiseer vast (1/16)',f:function(){ var l=selList().filter(function(x){ return x.r.notes; }); if(!l.length) return; pushUndo(); l.forEach(function(x){ x.r.notes.forEach(function(n){ n.t=Math.round(n.t*4)/4; }); }); changed(false); }},
       {l:'Transponeer …',f:async function(){ var v=await ask('Transponeer de gekozen regio\u2019s (halve tonen, bijv. 7 of -12)','12'); if(v==null) return; var n=parseInt(v,10)||0, l=selList().filter(function(x){ return x.r.notes; }); if(!l.length) return; pushUndo(); l.forEach(function(x){ x.r.notes.forEach(function(q){ q.n=Math.max(0,Math.min(127,q.n+n)); }); }); changed(false); }},
       {l:'Herhaal 4×',f:function(){ dupSelected(4); }},{l:'Cycle op selectie',k:'Cmd+U',f:cycleToSel},{l:'Bounce selectie naar audio',f:bounceSel},'-',
+      {l:'Mastering Assistant …',k:'⇧M',f:function(){ openWin('__master','ma'); }},
       {l:'Marker op afspeelkop',f:addMarker},{l:'Maak volledig arrangement',f:makeArrangement},{l:'Instant band (Groove Partner)',f:function(){ tab='gp'; UI.ed=true; renderPane(); applyLayout(); }}];
     if(m==='track') return [{l:'Nieuw spoor …',k:'⌥Cmd+N',f:openAddTrack},{l:'Maak track stack van gekozen sporen',k:'⇧Cmd+D',f:makeStack},{l:'Nieuwe bus (aux)',f:function(){ pushUndo(); var b=makeTrack('bus','Bus '+(P.tracks.filter(function(x){ return x.type==='bus'; }).length+1)); P.tracks.push(b); setSel(b.id,null); changed(); toast('Bus gemaakt · kies hem bij een spoor als Uitgang in de Inspector'); }},{l:'Dupliceer spoor',f:function(){ var t=selTrack(); if(t) dupTrack(t); }},{l:'Verwijder spoor',f:async function(){ var t=selTrack(); if(t && await sure('Spoor "'+t.name+'" verwijderen?')){ pushUndo(); P.tracks=P.tracks.filter(function(x){ return x!==t; }); setSel(null,null); changed(); } }},'-',
       {l:'Automatisering tonen/verbergen',k:'A',f:function(){ var t=selTrack(); if(t){ t.showAuto=!t.showAuto; render(true); save(); } }},{l:'Bounce spoor naar audio',f:function(){ var t=selTrack(); if(t&&t.type==='inst') trackMenu(t).find(function(x){ return x.l&&/Bounce/.test(x.l); }).f(); }},'-',
@@ -1840,6 +1841,7 @@ var STUDIO = (function(){
       var s=KEYMAP[k]; if(s!=null){ if(!e.repeat) noteOn(60+oct*12+s,100); e.preventDefault(); return; } }
     if(k==='backspace'||k==='delete'){ e.preventDefault(); if(delSelected()) return; var t2=selTrack(); if(t2 && await sure('Spoor "'+t2.name+'" verwijderen?')){ pushUndo(); P.tracks=P.tracks.filter(function(x){ return x!==t2; }); setSel(null,null); changed(); } return; }
     var tools={'1':'pointer','2':'pencil','3':'scissors','4':'eraser','5':'mute'}; if(tools[k]){ setTool(tools[k]); return; }
+    if(k==='m' && e.shiftKey){ openWin('__master','ma'); return; }
     if(k==='m'){ muteSelected(); return; }
     if(k==='b'||k==='y'){ LIB.open=!LIB.open; renderLib(); return; }
     if(k==='i'){ UI.insp=!UI.insp; applyLayout(); saveUI(); return; }
